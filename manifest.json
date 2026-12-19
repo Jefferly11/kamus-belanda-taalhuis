@@ -1,0 +1,17 @@
+{
+  "name": "Taalhuis — Kamus & Studio Bahasa Belanda (15.000+ Kata)",
+  "short_name": "Taalhuis NL",
+  "description": "Kamus 15.000+ kata Belanda–Indonesia dengan pelafalan Belanda asli, Flashcard SRS, Latihan Interaktif, dan Simulasi Ujian Resmi Belanda (Inburgering A2 & NT2 B1).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#173b8f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3EC9A7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taalhuis NL">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Taalhuis — Belajar Bahasa Belanda bersama Bram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f5f0, #0c1424);
+  --surface: light-dark(#ffffff, #131f36);
+  --surface-2: light-dark(#f1efe9, #1a2945);
+  --surface-3: light-dark(#e6e2d8, #223456);
+  --ink: light-dark(#142033, #f3f5fa);
+  --ink-2: light-dark(#3a4861, #c6d0e3);
+  --mute: light-dark(#5d6b82, #8e9db7);
+  --delft: light-dark(#143a82, #7aa7ff);
+  --delft-strong: light-dark(#0f2d68, #5b8ef7);
+  --delft-soft: light-dark(rgba(20,58,130,.09), rgba(122,167,255,.14));
+  --hero-a: light-dark(#102b68, #0a1738);
+  --hero-b: light-dark(#183e8f, #132c66);
+  --or: #d9580d;
+  --or-deep: #b84708;
+  --or-soft: light-dark(rgba(217,88,13,.11), rgba(245,134,66,.18));
+  --teal: light-dark(#0d7a6b, #34b8a5);
+  --teal-soft: light-dark(rgba(13,122,107,.10), rgba(52,184,165,.15));
+  --line: light-dark(#e2ddd2, #263656);
+  --line-strong: light-dark(#ccc5b6, #354a75);
+  --ok: light-dark(#117d41, #56db8b);
+  --mid: light-dark(#b26500, #f5b74f);
+  --bad: light-dark(#c92a2a, #ff8585);
+  --shadow-sm: light-dark(0 2px 8px rgba(15,25,46,.05), 0 2px 10px rgba(0,0,0,.28));
+  --shadow-md: light-dark(0 12px 32px rgba(17,43,107,.08), 0 14px 36px rgba(0,0,0,.42));
+  --shadow-lg: light-dark(0 20px 50px rgba(15,25,46,.16), 0 24px 56px rgba(0,0,0,.6));
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.6 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+h1, h2, h3, .hw {
+  font-family: 'Fraunces', Georgia, serif;
+  line-height: 1.12;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+button { font: inherit; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+input, select, textarea { font: inherit; font-size: 16px; }
+button:active:not(:disabled) { transform: scale(.98); }
+:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+
+/* ---------- Header & Hero ---------- */
+.top {
+  position: relative;
+  background: linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 100%);
+  color: #fff;
+  padding: 20px max(4vw, 16px) 0;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(10, 22, 58, .18);
+}
+.top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 92% 0%, rgba(217,88,13,.22), transparent 44%);
+  pointer-events: none;
+}
+.top-inner {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.24);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+  flex: none;
+}
+.brand-title {
+  display: flex;
+  flex-direction: column;
+}
+.brand-title small {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #ffb38a;
+}
+.brand-title h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  color: #fff;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pill-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.24);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+button:disabled { cursor: not-allowed; opacity: .55; }
+.pill-btn:hover { background: rgba(255,255,255,.2); }
+.pill-btn.icon-only { width: 40px; padding: 0; justify-content: center; }
+
+/* Equalizer animasi saat suara Belanda diputar */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  width: 14px;
+}
+.eq i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: #ff9d66;
+  transition: height .15s;
+}
+body.is-speaking .eq i:nth-child(1) { animation: eqbar .55s ease-in-out infinite alternate; }
+body.is-speaking .eq i:nth-child(2) { animation: eqbar .45s ease-in-out .12s infinite alternate; }
+body.is-speaking .eq i:nth-child(3) { animation: eqbar .62s ease-in-out .24s infinite alternate; }
+@keyframes eqbar { from { height: 4px; } to { height: 14px; background: #5effa3; } }
+
+.hero-sub {
+  margin: 10px 0 16px;
+  color: rgba(255,255,255,.86);
+  max-width: 68ch;
+  font-size: 14.5px;
+}
+
+/* Search Bar */
+.search-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin-bottom: 4px;
+}
+.search-wrap {
+  flex: 1 1 300px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-wrap svg.s-ico {
+  position: absolute;
+  left: 15px;
+  width: 19px;
+  height: 19px;
+  color: #5b6b88;
+  pointer-events: none;
+}
+.search-wrap input {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.3);
+  padding: 0 74px 0 44px;
+  background: rgba(255,255,255,.97);
+  color: #0f192e;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12);
+}
+.search-wrap input::placeholder { color: #6c7a96; }
+.search-clear {
+  position: absolute;
+  right: 10px;
+  border: 0;
+  background: #e6ecf7;
+  color: #243659;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+.search-clear[hidden] { display: none; }
+.kbd-hint {
+  position: absolute;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #edf1f9;
+  border: 1px solid #d2dced;
+  color: #556585;
+  font: 600 12px 'JetBrains Mono', monospace;
+  pointer-events: none;
+}
+.search-bar select {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.3);
+  padding: 0 14px;
+  background: rgba(255,255,255,.97);
+  color: #0f192e;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12);
+}
+.btn-rand {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(255,255,255,.14);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-rand:hover { background: rgba(255,255,255,.22); }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button {
+  flex: none;
+  border: 0;
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.84);
+  padding: 11px 18px;
+  min-height: 46px;
+  border-radius: 14px 14px 0 0;
+  font-weight: 700;
+  font-size: 14.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tabs button svg { width: 18px; height: 18px; opacity: .9; }
+.tabs button:hover { background: rgba(255,255,255,.16); color: #fff; }
+.tabs button[aria-selected="true"] {
+  background: var(--bg);
+  color: var(--delft);
+  box-shadow: 0 -2px 10px rgba(0,0,0,.08);
+}
+
+body[data-v="belajar"] .hero-sub,
+body[data-v="belajar"] .search-bar,
+body[data-v="ngobrol"] .search-bar,
+body[data-v="ngobrol"] .hero-sub,
+body[data-v="flashcard"] .search-bar,
+body[data-v="ujian"] .search-bar,
+body[data-v="bunyi"] .search-bar,
+body[data-v="kalimat"] .search-bar { display: none; }
+
+/* ---------- Main Layout ---------- */
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px max(4vw, 16px) 64px;
+}
+.view[hidden] { display: none !important; }
+
+/* Quick Filter Chips in Kamus */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+.chip {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.chip:hover { border-color: var(--delft); color: var(--delft); }
+.chip[aria-pressed="true"] {
+  background: var(--delft);
+  color: var(--surface);
+  border-color: var(--delft);
+}
+
+/* ---------- Kamus Grid ---------- */
+.dict {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.18fr);
+  gap: 24px;
+  align-items: start;
+}
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.list {
+  display: grid;
+  gap: 8px;
+  max-height: 74vh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+  color: inherit;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+}
+.item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.item[aria-current="true"] {
+  border-color: var(--delft);
+  background: var(--delft-soft);
+  box-shadow: 0 0 0 1px var(--delft);
+}
+.item .grow { flex: 1; }
+.item-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.item b { font-weight: 700; font-size: 16px; color: var(--ink); }
+.item .sub-id { color: var(--ink-2); font-size: 13.8px; display: block; margin-top: 1px; }
+.item .sub-ph { color: var(--mute); font: 500 12px 'JetBrains Mono', monospace; display: block; margin-top: 2px; }
+
+/* Article Gender Badges (de vs het) */
+.art-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.art-de { background: var(--delft-soft); color: var(--delft); border: 1px solid color-mix(in srgb, var(--delft) 25%, transparent); }
+.art-het { background: var(--teal-soft); color: var(--teal); border: 1px solid color-mix(in srgb, var(--teal) 28%, transparent); }
+
+.star { color: var(--or); font-size: 18px; }
+.qplay {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--delft);
+  display: grid;
+  place-items: center;
+}
+.qplay:hover { background: var(--delft); color: var(--surface); border-color: var(--delft); }
+
+/* ---------- Word Studio Card ---------- */
+.card {
+  position: sticky;
+  top: 18px;
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+}
+.card-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--delft);
+  background: var(--delft-soft);
+  border: 1px solid color-mix(in srgb, var(--delft) 22%, transparent);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.hw {
+  font-size: clamp(32px, 4.4vw, 48px);
+  color: var(--ink);
+  margin: 14px 0 6px;
+  overflow-wrap: anywhere;
+}
+.hw .hw-w {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 0 3px;
+  margin: 0 -3px;
+  transition: background .15s, color .15s;
+}
+.hw .hw-w:hover, .hw .hw-w.active-w {
+  background: var(--or-soft);
+  color: var(--or-deep);
+}
+.mean {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--delft);
+  margin-bottom: 14px;
+}
+
+/* Box Cara Baca & Fonetik */
+.pron-box {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.pron-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pron-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--mute);
+}
+.ipa-badge {
+  font: 500 13px 'JetBrains Mono', monospace;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2px 9px;
+  border-radius: 8px;
+}
+.ph-line {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.ph-word {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px 8px;
+  gap: 2px;
+}
+.ph-syl {
+  font: 600 14.5px 'JetBrains Mono', monospace;
+  color: var(--ink-2);
+  padding: 1px 3px;
+  border-radius: 5px;
+}
+.ph-syl.is-stress {
+  background: var(--or-soft);
+  color: light-dark(#c24100, #ff9c63);
+  font-weight: 800;
+}
+.ph-dot { color: var(--mute); font-weight: 700; margin: 0 1px; }
+.ph-sep { color: var(--mute); margin: 0 4px; }
+
+.pron-tips {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+.pron-tip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.pron-tip code {
+  flex: none;
+  font: 600 12px 'JetBrains Mono', monospace;
+  background: var(--delft-soft);
+  color: var(--delft);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+/* Buttons */
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.audio-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mob-sheet-nav { display: none; }
+.btn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 15px;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn.pri {
+  background: var(--delft);
+  color: var(--surface);
+  border-color: var(--delft);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--delft) 28%, transparent);
+}
+.btn.pri:hover { background: var(--delft-strong); border-color: var(--delft-strong); }
+.btn.or {
+  background: var(--or);
+  color: #fff;
+  border-color: var(--or);
+  box-shadow: 0 4px 14px rgba(255,107,26,.3);
+}
+.btn.or:hover { background: var(--or-deep); border-color: var(--or-deep); }
+.btn.live {
+  background: #d92d20;
+  border-color: #d92d20;
+  color: #fff;
+  animation: pulse 1.25s infinite;
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(217,45,32,.22); } }
+@media (prefers-reduced-motion: reduce) { .btn.live { animation: none; } }
+
+/* Example Sentence Box */
+.ex {
+  margin-top: 18px;
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+}
+.ex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ex .nl { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.45; }
+.ex .nl .ex-w {
+  cursor: pointer;
+  border-bottom: 1.5px dotted var(--line-strong);
+  padding: 1px 2px;
+  border-radius: 5px;
+  transition: background .15s, color .15s;
+}
+.ex .nl .ex-w:hover, .ex .nl .ex-w.active-w {
+  background: var(--delft-soft);
+  color: var(--delft);
+  border-bottom-color: var(--delft);
+}
+.ex .id { color: var(--ink-2); font-size: 14.5px; margin-top: 3px; }
+
+/* Speaking Coach */
+.coach {
+  margin-top: 18px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  border: 1.5px solid var(--line);
+}
+.coach-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.heard-box {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.heard { font-size: 16px; font-weight: 600; color: var(--ink); }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.words span { padding: 3px 11px; border-radius: 8px; font-weight: 700; font-size: 14px; }
+.w-ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.w-mid { background: color-mix(in srgb, var(--mid) 18%, transparent); color: var(--mid); }
+.w-bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.score-row { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+.score { font-family: 'Fraunces', serif; font-size: clamp(36px, 6vw, 54px); line-height: 1; color: var(--delft); }
+.meter { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--or), #22c55e); width: 0; transition: width .45s ease; }
+.note { font-size: 13.5px; color: var(--mute); }
+.typed { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.typed input {
+  flex: 1 1 200px;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* ---------- Latihan Bicara ---------- */
+.prac {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .95fr);
+  gap: 24px;
+  align-items: start;
+}
+.stat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.stat div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 10px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.stat b { display: block; font-size: 26px; font-family: 'Fraunces', serif; color: var(--delft); }
+.side-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.hist { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.hist li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 14.5px;
+}
+.hist em { font-style: normal; font-weight: 800; padding: 2px 9px; border-radius: 99px; font-size: 13px; }
+
+/* ---------- Susunan Kalimat & Dialog ---------- */
+.seg {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 18px;
+  max-width: 100%;
+  box-shadow: var(--shadow-sm);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.seg button[aria-pressed="true"] { background: var(--delft); color: var(--surface); }
+
+.pats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.pat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.pat h3 { font-size: 21px; margin: 0 0 10px; color: var(--delft); }
+.formula {
+  background: var(--or-soft);
+  border: 1.5px dashed var(--or);
+  color: light-dark(#9a3400, #ffb085);
+  border-radius: 12px;
+  padding: 9px 13px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.pat p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.exl { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.exl li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 13px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.exl li.playing-line {
+  border-color: var(--or);
+  background: var(--or-soft);
+  transform: translateX(3px);
+}
+.exl .t { flex: 1; }
+.exl .t b { display: block; font-weight: 700; color: var(--ink); }
+.exl .t span { color: var(--mute); font-size: 13.5px; }
+.mini {
+  flex: none;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.mini:hover { border-color: var(--delft); color: var(--delft); }
+.spk-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  background: var(--delft);
+  color: var(--surface);
+}
+.spk-avatar.b { background: var(--or); color: #fff; }
+
+.conj { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14.5px; }
+.conj th, .conj td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.conj th { color: var(--mute); font-weight: 700; }
+.conj-btn {
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--delft);
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.conj-btn:hover { border-color: var(--delft); background: var(--delft-soft); }
+
+/* ---------- Studio Bunyi Belanda ---------- */
+.sound-section { margin-bottom: 30px; }
+.sound-section h2 { font-size: 24px; color: var(--delft); margin-bottom: 4px; }
+.sound-section > p { margin: 0 0 14px; color: var(--ink-2); max-width: 72ch; }
+.guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 16px;
+}
+.g {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  padding: 20px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.g-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.g .hw { font-size: 32px; color: var(--delft); margin: 0; }
+.g-ipa { font: 600 13.5px 'JetBrains Mono', monospace; color: var(--or-deep); background: var(--or-soft); padding: 3px 9px; border-radius: 8px; }
+.g-rule { margin: 0; color: var(--ink-2); font-size: 14.2px; }
+.g-exs { display: grid; gap: 7px; margin-top: auto; }
+.g-ex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.g-ex b { font-weight: 700; color: var(--ink); }
+.g-ex small { display: block; color: var(--mute); font-size: 12.5px; }
+.pair-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.pair-item {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pair-item:hover { border-color: var(--delft); background: var(--delft-soft); }
+.pair-item b { font-size: 18px; color: var(--delft); }
+.pair-item code { font: 600 12px 'JetBrains Mono', monospace; color: var(--or-deep); }
+.pair-item span { font-size: 13px; color: var(--mute); }
+
+.empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--mute);
+  background: var(--surface);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+.tabs .sm { display: none; }
+.close, .grab { display: none; }
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 12, 26, .58);
+  backdrop-filter: blur(3px);
+  z-index: 25;
+}
+.scrim[hidden] { display: none; }
+
+/* ---------- Modal Pengaturan Suara ---------- */
+.vmodal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(6, 12, 26, .58);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.vmodal[hidden] { display: none; }
+.vpanel {
+  width: min(480px, 100%);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+}
+.vpanel label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  margin: 14px 0 6px;
+  color: var(--ink-2);
+}
+.vpanel select {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 0 12px;
+  font-weight: 600;
+}
+.speed-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.speed-pills button {
+  min-height: 42px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.speed-pills button[aria-pressed="true"] {
+  border-color: var(--delft);
+  background: var(--delft);
+  color: var(--surface);
+}
+.chk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.chk-row input { width: 18px; height: 18px; accent-color: var(--delft); }
+
+/* ---------- Responsive Mobile (HP Android & iPhone) ---------- */
+@media (max-width: 820px) {
+  .dict, .prac { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .list { max-height: none; padding-right: 0; }
+  .top { padding: calc(12px + env(safe-area-inset-top)) 14px 12px; }
+  .topbar { flex-wrap: nowrap; gap: 8px; }
+  .brand { gap: 9px; flex: 1; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 11px; }
+  .brand-title small { font-size: 10px; letter-spacing: .06em; }
+  .brand-title h1 { font-size: clamp(16.5px, 4.5vw, 22px); line-height: 1.15; }
+  .pill-btn { min-height: 36px; padding: 0 11px; font-size: 12.5px; gap: 6px; }
+  .pill-btn.icon-only { width: 36px; padding: 0; }
+  .hero-sub { font-size: 13px; line-height: 1.45; margin: 8px 0 10px; }
+  .kbd-hint { display: none; }
+  .search-bar { gap: 8px; }
+  .search-wrap { flex: 1 1 100%; }
+  .search-wrap input { min-height: 46px; padding-right: 42px; border-radius: 13px; }
+  .search-bar select { flex: 1 1 0; min-height: 44px; border-radius: 12px; font-size: 14.5px; }
+  .btn-rand { flex: none; min-height: 44px; padding: 0 13px; border-radius: 12px; font-size: 13.5px; }
+  .chips { scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 6px; margin-bottom: 8px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    gap: 2px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--line);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 20;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.12);
+  }
+  .tabs button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 3px;
+    border-radius: 12px;
+    font-size: 11px;
+    padding: 6px 2px;
+    min-height: 52px;
+    color: var(--mute);
+    background: transparent;
+  }
+  .tabs button svg { width: 20px; height: 20px; }
+  .tabs button[aria-selected="true"] {
+    background: var(--delft-soft);
+    color: var(--delft);
+    box-shadow: none;
+  }
+  .lg { display: none; }
+  .tabs .sm { display: inline; }
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1; padding: 0 8px; font-size: 13px; }
+  main { padding: 14px 14px calc(94px + env(safe-area-inset-bottom)); }
+  .item { padding: 12px; border-radius: 14px; }
+  .dict .card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0;
+    z-index: 35;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility .28s;
+    padding: 10px 16px calc(28px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+  }
+  .dict .card.open { transform: none; visibility: visible; }
+  .grab { display: block; width: 42px; height: 5px; border-radius: 9px; background: var(--line-strong); margin: 0 auto 10px; }
+  .close {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 17px;
+  }
+  .mob-sheet-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mob-sheet-nav button {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .audio-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .audio-actions .btn { justify-content: center; padding: 0 10px; font-size: 13.5px; }
+  .ex .row .btn { flex: 1 1 calc(50% - 4px); justify-content: center; padding: 0 10px; font-size: 13px; }
+  .typed .btn { flex: 1 1 100%; justify-content: center; }
+  .prac .card { position: static; padding: 18px 15px; border-radius: 20px; }
+  .side-panel, .pat, .g, .pair-card { padding: 16px; border-radius: 20px; }
+  .vmodal { align-items: end; padding: 0; }
+  .vpanel { border-radius: 24px 24px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
+  #toast { bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .dict .card { transition: none; } }
+
+/* ---------- Flashcard SRS, Latihan Interaktif & Simulasi Ujian NL ---------- */
+.lat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.lat-tab {
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2);
+  padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 13.5px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 42px;
+}
+.lat-tab:hover { border-color: var(--delft); color: var(--delft); }
+.lat-tab.on { background: var(--delft); color: #fff; border-color: var(--delft); box-shadow: 0 4px 14px rgba(23,59,143,.22); }
+.lat-panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl);
+  padding: 20px; box-shadow: var(--shadow-sm); max-width: 820px; margin: 0 auto;
+}
+.lat-muted { color: var(--mute); font-size: 14px; margin: 4px 0; }
+.lat-empty, .lat-done { text-align: center; padding: 32px 18px; }
+.lat-done-score { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 800; color: var(--delft); margin: 8px 0; }
+.lat-done-score span { font-size: 20px; color: var(--mute); }
+.lat-head-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.lat-sel {
+  min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line);
+  padding: 0 12px; background: var(--surface-2); color: var(--ink); font-weight: 600; font-size: 14px; flex: 1 1 200px;
+}
+.lat-pill { display: inline-block; padding: 4px 11px; border-radius: 99px; background: var(--delft-soft); color: var(--delft); font-size: 12px; font-weight: 700; }
+.lat-qbox {
+  background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 18px;
+  padding: 20px 16px; text-align: center; margin-bottom: 16px;
+}
+.lat-qsub { font-size: 13.5px; color: var(--mute); font-weight: 600; }
+.lat-qword { font-family: 'Fraunces', serif; font-size: clamp(22px, 5vw, 32px); font-weight: 700; color: var(--ink); margin: 8px 0; }
+.lat-qmeaning { font-size: 15px; color: var(--ink-2); }
+.lat-blank { display: inline-block; min-width: 72px; border-bottom: 3px dashed var(--delft); color: var(--delft); padding: 0 6px; }
+.lat-art-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lat-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lat-choice {
+  min-height: 56px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 15px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: .15s;
+}
+.lat-choice:hover:not(:disabled) { border-color: var(--delft); background: var(--delft-soft); }
+.lat-choice.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--surface)); color: var(--ok); }
+.lat-choice.err { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: var(--bad); }
+.lat-fb { margin-top: 14px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-2); }
+.lat-fb.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.lat-fb.err { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--surface)); }
+.lat-fb p { margin: 6px 0 10px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+
+/* Flashcard 3D */
+.fc-stats-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.fc-stat-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; text-align: center; }
+.fc-stat-card b { display: block; font-family: 'Fraunces', serif; font-size: 22px; color: var(--delft); }
+.fc-stat-card span { font-size: 11.5px; color: var(--mute); font-weight: 600; }
+.fc-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.fc-progress-row { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--mute); margin-bottom: 10px; }
+.fc-stat { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--line); }
+.fc-stat.ok { color: var(--ok); border-color: var(--ok); }
+.fc-stat.warn { color: var(--mid); border-color: var(--mid); }
+.fc-stat.err { color: var(--bad); border-color: var(--bad); }
+.fc-stage { perspective: 1200px; }
+.fc-card {
+  position: relative; min-height: 290px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform .48s cubic-bezier(.22,.8,.28,1);
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 22px; border: 2px solid var(--line); padding: 24px 20px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  background: linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%);
+  box-shadow: var(--shadow-md);
+}
+.fc-back { transform: rotateY(180deg); position: relative; min-height: 290px; justify-content: flex-start; text-align: left; align-items: stretch; }
+.fc-card:not(.flipped) .fc-back { position: absolute; }
+.fc-card.flipped .fc-front { position: absolute; }
+.fc-face-tag { font-size: 11px; font-weight: 800; letter-spacing: .07em; color: var(--mute); margin-bottom: 12px; text-align: center; }
+.fc-word { font-family: 'Fraunces', serif; font-size: clamp(26px, 6.2vw, 38px); font-weight: 700; color: var(--delft); line-height: 1.2; }
+.fc-hint-sub { font-size: 13.5px; color: var(--mute); margin-top: 10px; }
+.fc-audio-row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.fc-back-head { text-align: center; margin-bottom: 12px; }
+.fc-word-sm { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 700; color: var(--delft); }
+.fc-meaning { font-size: 18px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.fc-ph-box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.fc-lbl { font-weight: 700; color: var(--mute); font-size: 12.5px; }
+.fc-ipa { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--mute); margin-top: 3px; }
+.fc-tips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.fc-tip-pill { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: var(--delft-soft); color: var(--delft); font-weight: 700; }
+.fc-ex-box { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.fc-ex-nl { font-weight: 700; font-size: 15px; color: var(--ink); }
+.fc-ex-id { font-size: 13.5px; color: var(--mute); margin-top: 2px; }
+.fc-rate-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.fc-rate {
+  border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 8px; background: var(--surface);
+  color: var(--ink); font-weight: 800; font-size: 13.5px; text-align: center;
+}
+.fc-rate small { display: block; font-weight: 500; font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+.fc-rate.r1:hover { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.fc-rate.r2:hover { border-color: var(--mid); background: color-mix(in srgb, var(--mid) 14%, var(--surface)); }
+.fc-rate.r3:hover { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+
+/* Susun Kalimat */
+.susun-drop {
+  min-height: 68px; border: 2px dashed var(--line-strong); border-radius: 16px; padding: 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+  background: var(--surface-2); margin-bottom: 14px;
+}
+.susun-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.susun-chip {
+  padding: 9px 14px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface);
+  color: var(--ink); font-weight: 700; font-size: 15px; min-height: 42px;
+}
+.susun-chip.placed { background: var(--delft); color: #fff; border-color: var(--delft); }
+.susun-chip.used { opacity: .28; }
+
+/* Simulasi Ujian Resmi Belanda */
+.exam-hero {
+  background: linear-gradient(135deg, #102a68 0%, #1c47a8 65%, #d9580d 100%);
+  color: #fff; border-radius: var(--r-xl); padding: 24px 22px; margin-bottom: 16px; box-shadow: var(--shadow-md);
+}
+.exam-hero h2 { font-family: 'Fraunces', serif; font-size: clamp(22px, 4.5vw, 30px); margin: 8px 0 6px; color: #fff; }
+.exam-hero .lat-muted { color: rgba(255,255,255,.88); }
+.exam-hero-badge { display: inline-block; padding: 4px 12px; border-radius: 99px; background: rgba(255,255,255,.18); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; }
+.exam-lvl-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.exam-lvl-btn {
+  text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,.28);
+  background: rgba(255,255,255,.1); color: #fff;
+}
+.exam-lvl-btn b { display: block; font-size: 15px; }
+.exam-lvl-btn small { display: block; opacity: .86; font-size: 12.5px; margin-top: 2px; }
+.exam-lvl-btn.on { background: #fff; color: #0f192e; border-color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.exam-lvl-btn.on small { color: #475569; }
+.exam-card-main {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--surface); border: 1.5px solid var(--delft); border-radius: var(--r-xl);
+  padding: 18px 20px; box-shadow: var(--shadow-sm);
+}
+.exam-card-main h3 { margin: 0 0 4px; font-size: 18px; color: var(--delft); }
+.exam-sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.exam-sec-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+  text-align: center; box-shadow: var(--shadow-sm);
+}
+.exam-sec-ico { font-size: 28px; }
+.exam-sec-name { font-weight: 800; font-size: 16px; margin-top: 4px; color: var(--ink); }
+.exam-sec-sub { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+.exam-hist { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.exam-hist h4 { margin: 0 0 10px; font-size: 15px; }
+.exam-hist-list { display: grid; gap: 8px; }
+.exam-hist-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 13.5px; }
+.exam-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; background: var(--delft-soft); color: var(--delft); }
+.exam-pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.exam-pill.err { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.exam-topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 820px; margin: 0 auto 10px; }
+.exam-timer { font-family: 'JetBrains Mono', monospace; background: var(--surface); border: 1.5px solid var(--or); color: var(--or); padding: 5px 11px; border-radius: 99px; font-size: 14px; }
+.exam-dots { display: flex; gap: 5px; flex-wrap: wrap; max-width: 820px; margin: 0 auto 12px; }
+.exam-dot { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--mute); font-weight: 700; font-size: 12.5px; }
+.exam-dot.done { background: var(--delft-soft); color: var(--delft); border-color: var(--delft); }
+.exam-dot.cur { background: var(--delft); color: #fff; border-color: var(--delft); }
+.exam-doc { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.exam-doc-type { font-size: 12px; font-weight: 800; color: var(--delft); text-transform: uppercase; letter-spacing: .04em; }
+.exam-doc-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 700; margin: 4px 0 8px; color: var(--ink); }
+.exam-doc-body { font-size: 14.5px; line-height: 1.65; color: var(--ink); }
+.exam-audio-box { background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px; }
+.exam-q { font-size: 16.5px; font-weight: 800; color: var(--ink); margin: 12px 0; line-height: 1.45; }
+.exam-opts { display: grid; gap: 9px; }
+.exam-opt {
+  display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px 14px;
+  border-radius: 13px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14.5px;
+}
+.exam-opt:hover { border-color: var(--delft); }
+.exam-opt.sel { border-color: var(--delft); background: var(--delft-soft); font-weight: 700; }
+.exam-opt-l { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--delft); }
+.exam-opt.sel .exam-opt-l { background: var(--delft); color: #fff; }
+.exam-textarea {
+  width: 100%; border-radius: 14px; border: 1.5px solid var(--line); padding: 12px 14px;
+  background: var(--surface-2); color: var(--ink); font-size: 16px; line-height: 1.55; resize: vertical;
+}
+.exam-write-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; }
+.exam-speak-box { display: grid; gap: 10px; }
+.exam-model-box { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.exam-nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.exam-result-head { text-align: center; }
+.exam-verdict { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 800; margin-top: 6px; }
+.exam-result-head.ok .exam-verdict { color: var(--ok); }
+.exam-result-head.err .exam-verdict { color: var(--bad); }
+.exam-big-score { font-family: 'Fraunces', serif; font-size: 52px; font-weight: 800; color: var(--delft); line-height: 1.05; margin: 6px 0; }
+.exam-sec-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 14px; }
+.exam-sec-score-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.exam-sec-score-card span { display: block; font-size: 12.5px; color: var(--mute); }
+.exam-sec-score-card b { font-size: 20px; }
+.ok-txt { color: var(--ok); }
+.err-txt { color: var(--bad); }
+.exam-review-list { display: grid; gap: 10px; max-width: 820px; margin: 0 auto; }
+.exam-rev-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; }
+.exam-rev-item.ok { border-left: 5px solid var(--ok); }
+.exam-rev-item.err { border-left: 5px solid var(--bad); }
+.exam-rev-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+.badge.de { background: var(--delft-soft); color: var(--delft); }
+.badge.het { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.btn.sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; font-size: 13px; }
+@media (max-width: 640px) {
+  .tabs button { font-size: 10px; min-width: 48px; padding: 5px 1px; }
+  .fc-stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .lat-opt-grid, .exam-lvl-switch { grid-template-columns: 1fr; }
+  .fc-rate-bar { gap: 6px; }
+  .fc-rate { font-size: 12px; padding: 10px 4px; }
+  .lat-panel { padding: 14px; border-radius: 18px; }
+  .bram-pill span:last-child { display: none; }
+  .bram-pill { width: 40px; padding: 0; justify-content: center; }
+}
+
+/* ---------- Maskot Bram si Grutto (Profil & Banner) ---------- */
+.bram-svg { display: block; flex: none; }
+#bramMiniIco { display: inline-flex; align-items: center; }
+#bramMiniIco .bram-svg { width: 24px; height: 24px; }
+.bram-banner {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+}
+.bram-banner-art { flex: none; background: var(--surface-2); border-radius: 16px; padding: 6px; }
+.bram-banner-text { flex: 1; }
+.bram-banner-text b { display: block; font-family: 'Fraunces', Georgia, serif; font-size: 18px; color: var(--delft); }
+.bram-banner-text p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+.bram-modal {
+  position: fixed; inset: 0; z-index: 90; background: rgba(12, 20, 36, .62);
+  display: grid; place-items: center; padding: 16px;
+}
+.bram-modal[hidden] { display: none; }
+.bram-modal-card {
+  position: relative; width: min(640px, 100%); max-height: 90dvh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+  padding: 24px; box-shadow: var(--shadow-lg);
+}
+.bram-modal-close {
+  position: absolute; top: 14px; right: 14px; width: 38px; height: 38px;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--ink); font-size: 16px; display: grid; place-items: center;
+}
+.bram-modal-hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.bram-modal-art { background: var(--surface-2); border-radius: 20px; padding: 10px; }
+.bram-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--or); }
+.bram-modal-hero h2 { font-size: clamp(22px, 4.5vw, 28px); color: var(--delft); margin: 4px 0 6px; }
+.bram-modal-hero p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 38ch; }
+.bram-poses {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0; padding: 12px; border-radius: 16px; background: var(--surface-2);
+}
+.bram-poses figure { margin: 0; text-align: center; }
+.bram-poses figcaption { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-top: 4px; }
+.bram-phil { margin: 0; display: grid; gap: 10px; }
+.bram-phil div {
+  padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
+}
+.bram-phil dt { font-weight: 800; font-size: 14px; color: var(--delft); }
+.bram-phil dd { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+/* ---------- Lobby Bram & Ngobrol Live ---------- */
+.bram-lobby {
+  display: flex; align-items: center; gap: 18px; margin: 14px 0 6px;
+  padding: 14px 18px; border-radius: 20px;
+  background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.22);
+}
+.bram-lobby-art {
+  flex: none; width: 92px; height: 92px; display: grid; place-items: center;
+  background: rgba(255,255,255,.94); border-radius: 20px; padding: 4px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.18); cursor: pointer;
+}
+.bram-lobby-art .bram-svg { width: 84px; height: 84px; }
+.bram-lobby-copy { flex: 1; }
+.bram-lobby-copy b { display: block; font-family: 'Fraunces', Georgia, serif; font-size: clamp(19px, 3vw, 24px); color: #fff; line-height: 1.2; }
+.bram-lobby-copy p { margin: 4px 0 10px; font-size: 13.5px; color: rgba(255,255,255,.9); max-width: 58ch; line-height: 1.45; }
+.bram-lobby-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bram-lobby-actions .btn.ghost-w {
+  background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.32);
+}
+.bram-lobby-actions .btn.ghost-w:hover { background: rgba(255,255,255,.24); }
+body[data-v="ngobrol"] .bram-lobby { display: none; }
+
+.ng-layout {
+  display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 18px; align-items: start;
+}
+.ng-stage {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl);
+  padding: 18px; box-shadow: var(--shadow-sm); text-align: center; position: sticky; top: 14px;
+}
+.ng-stage-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ng-live-badge {
+  font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+  background: var(--teal-soft); color: var(--teal);
+}
+.ng-avatar-wrap {
+  width: 176px; height: 176px; margin: 4px auto 10px; border-radius: 28px;
+  background: var(--surface-2); border: 2px solid var(--line);
+  display: grid; place-items: center; transition: border-color .2s ease, transform .2s ease;
+}
+.ng-avatar-wrap.is-talking {
+  border-color: var(--or);
+  animation: bramTalk .48s ease-in-out infinite alternate;
+}
+.ng-avatar-wrap.is-listening { border-color: var(--teal); }
+@keyframes bramTalk { from { transform: translateY(0) scale(1); } to { transform: translateY(-4px) scale(1.02); } }
+.ng-name { font-size: 22px; color: var(--delft); margin: 0; }
+.ng-role { font-size: 13px; color: var(--mute); margin: 3px 0 12px; }
+.ng-lvls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+.ng-lvl {
+  min-height: 36px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--surface-2); color: var(--ink-2); font-weight: 800; font-size: 13px;
+}
+.ng-lvl.on { background: var(--delft); color: #fff; border-color: var(--delft); }
+.ng-scenarios { text-align: left; margin-bottom: 12px; }
+.ng-scenarios label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+.ng-scenarios select { width: 100%; }
+.ng-toggle {
+  display: flex; align-items: flex-start; gap: 8px; text-align: left;
+  font-size: 12.5px; color: var(--ink-2); margin-top: 8px; cursor: pointer; line-height: 1.4;
+}
+.ng-toggle input { margin-top: 2px; flex: none; accent-color: var(--delft); }
+
+.ng-chat {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl);
+  padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; min-height: 540px;
+}
+.ng-chat-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.ng-feed {
+  flex: 1; display: flex; flex-direction: column; gap: 12px;
+  padding: 14px 2px; max-height: 430px; overflow-y: auto;
+}
+.ng-msg { display: flex; flex-direction: column; max-width: 86%; }
+.ng-msg.bram { align-self: flex-start; }
+.ng-msg.user { align-self: flex-end; }
+.ng-bubble {
+  padding: 12px 15px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink);
+}
+.ng-msg.user .ng-bubble {
+  background: var(--delft); color: #fff; border-color: var(--delft); border-bottom-right-radius: 6px;
+}
+.ng-msg.bram .ng-bubble { border-bottom-left-radius: 6px; }
+.ng-nl { font-size: 16px; font-weight: 700; line-height: 1.45; }
+.ng-id { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+.ng-ph { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--mute); margin-top: 3px; }
+.ng-msg-act { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.ng-tip {
+  margin-top: 6px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45;
+  background: var(--or-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--or) 28%, transparent);
+}
+.ng-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0 8px; border-top: 1px solid var(--line); }
+.ng-chip {
+  min-height: 36px; padding: 6px 12px; border-radius: 99px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  font-size: 13px; font-weight: 600;
+}
+.ng-chip:hover { border-color: var(--delft); color: var(--delft); }
+.ng-composer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.ng-composer input {
+  flex: 1 1 200px; min-height: 46px; border-radius: 12px;
+  border: 1.5px solid var(--line); padding: 0 14px; background: var(--surface-2); color: var(--ink);
+}
+@media (max-width: 820px) {
+  .ng-layout { grid-template-columns: 1fr; }
+  .ng-stage { position: static; }
+  .ng-avatar-wrap { width: 132px; height: 132px; }
+  .ng-avatar-wrap .bram-svg { width: 118px; height: 118px; }
+  .ng-feed { max-height: 360px; }
+  .ng-msg { max-width: 94%; }
+}
+@media (max-width: 560px) {
+  .bram-lobby { flex-direction: column; text-align: center; gap: 10px; padding: 14px; }
+  .bram-lobby-actions { justify-content: center; }
+  .bram-banner { flex-wrap: wrap; }
+  .bram-poses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+/* ---------- BandBuddy-Inspired Warm Clean Theme (Taalhuis NL) ---------- */
+:root {
+  color-scheme: light dark;
+  --soft: light-dark(#F1FAF7, #101C19);
+  --soft2: light-dark(#D8F2EA, #172B26);
+  --mango: #3EC9A7;
+  --mango2: #1E997B;
+  --bg: light-dark(#FFFFFF, #0C1513);
+  --surface: light-dark(#FFFFFF, #121F1C);
+  --surface-2: light-dark(#F1FAF7, #172B26);
+  --surface-3: light-dark(#D8F2EA, #1F3831);
+  --ink: light-dark(#0F2923, #E8F5F1);
+  --ink-2: light-dark(#2F5249, #B9D4CC);
+  --mute: light-dark(#52736A, #8AB0A5);
+  --delft: light-dark(#2563EB, #60A5FA);
+  --delft-strong: light-dark(#1D4ED8, #3B82F6);
+  --delft-soft: light-dark(#E8F0FE, #17284A);
+  --teal: light-dark(#2563EB, #60A5FA);
+  --teal-shadow: light-dark(#1D4ED8, #1E40AF);
+  --tealbg: light-dark(#E8F0FE, #17284A);
+  --or: #0E7490;
+  --or-deep: #155E75;
+  --or-soft: light-dark(#E0F2FE, #123142);
+  --line: light-dark(#CBE6DC, #244038);
+  --line-strong: light-dark(#A8D4C5, #32594E);
+  --ok: light-dark(#15803D, #4ADE80);
+  --okbg: light-dark(#DCFCE7, #132F1F);
+  --mid: light-dark(#0369A1, #38BDF8);
+  --bad: light-dark(#DC2626, #F87171);
+  --badbg: light-dark(#FEE2E2, #3A1718);
+  --shadow-sm: light-dark(0 2px 0 #CBE6DC, 0 2px 0 #244038);
+  --shadow-md: light-dark(0 2px 0 #CBE6DC, 0 6px 18px rgba(15,41,35,.07), 0 4px 16px rgba(0,0,0,.38));
+  --shadow-lg: light-dark(0 18px 46px rgba(15,41,35,.18), 0 22px 52px rgba(0,0,0,.62));
+  --hd: 'Baloo 2', system-ui, sans-serif;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 22px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--soft);
+  color: var(--ink);
+  font: 15.5px/1.55 'Nunito', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+h1, h2, h3, .hw {
+  font-family: var(--hd);
+  line-height: 1.15;
+  margin: 0;
+}
+
+#shell {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: var(--bg);
+  box-shadow: 0 0 40px rgba(80, 45, 10, .09);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Sticky Compact Mango Header */
+.top {
+  position: sticky !important;
+  top: 0;
+  z-index: 40;
+  background: var(--mango) !important;
+  color: #0D2B24 !important;
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 0 rgba(0,0,0,.08) !important;
+  overflow: visible !important;
+}
+.top::before { display: none !important; }
+.top .brand {
+  display: flex; align-items: center; gap: 9px; flex: 1;
+  cursor: pointer; background: none; border: 0; padding: 0; text-align: left; color: #0D2B24;
+}
+.top .brand b { display: block; font-family: var(--hd); font-size: 1.25rem; line-height: 1; font-weight: 800; }
+.top .brand small { display: block; font: 700 0.72rem 'Nunito', sans-serif; opacity: .82; margin-top: 2px; }
+.top-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,.65); color: #2B1A0E; border: 0;
+  border-radius: 99px; padding: 6px 11px; font-weight: 800; font-size: 0.82rem; min-height: 38px;
+}
+.bb-iconbtn {
+  width: 38px; height: 38px; border-radius: 12px; border: 0;
+  background: rgba(255,255,255,.58); color: #2B1A0E;
+  display: grid; place-items: center; flex: none; font-size: 16px;
+}
+.bb-iconbtn:hover { background: rgba(255,255,255,.82); }
+
+/* Single Column Main Container */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+  padding: 16px 15px calc(92px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Tactile 5-Item Bottom Tabs (BandBuddy exact style) */
+.tabs {
+  position: fixed !important;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 560px; z-index: 40;
+  background: var(--surface) !important;
+  border-top: 2px solid var(--line) !important;
+  display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 2px !important; margin: 0 !important;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+  overflow: visible !important;
+}
+.tabs button {
+  border: 0 !important; background: none !important; box-shadow: none !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 2px !important; font-size: 11.5px !important; font-weight: 800 !important;
+  color: var(--mute) !important; padding: 6px 2px !important; min-height: 52px !important;
+  border-radius: 14px !important;
+}
+.tabs button svg { width: 22px !important; height: 22px !important; }
+.tabs button[aria-selected="true"] {
+  background: var(--soft2) !important; color: var(--ink) !important;
+}
+
+/* BandBuddy Tactile Buttons */
+.btn {
+  border: 0; border-radius: 16px; min-height: 46px; padding: 9px 16px;
+  font-weight: 800; font-size: 0.96rem;
+  background: var(--teal); color: #fff;
+  box-shadow: 0 4px 0 var(--teal-shadow);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal-shadow); }
+.btn.mango, .btn.or { background: var(--mango); color: #0D2B24; box-shadow: 0 4px 0 var(--mango2); }
+.btn.mango:active:not(:disabled), .btn.or:active:not(:disabled) { box-shadow: 0 1px 0 var(--mango2); }
+.btn.pri { background: var(--teal); color: #fff; box-shadow: 0 4px 0 var(--teal-shadow); }
+.btn.ghost { background: var(--soft); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+.btn.block { width: 100%; }
+.btn.sm { min-height: 38px; padding: 6px 12px; font-size: 0.85rem; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Home / Beranda BandBuddy Layout */
+.bb-stack > * + * { margin-top: 14px; }
+.bb-greet { display: flex; align-items: flex-end; gap: 8px; }
+#bramHomeTap {
+  width: 118px; flex: none; border: 0; background: none; padding: 0; cursor: pointer;
+}
+.bb-bubble {
+  position: relative; flex: 1; background: var(--surface);
+  border: 2px solid var(--line); border-radius: 18px; padding: 12px 13px;
+  box-shadow: 0 2px 0 var(--line);
+}
+.bb-bubble::before {
+  content: ""; position: absolute; left: -9px; bottom: 20px; width: 14px; height: 14px;
+  background: var(--surface); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line);
+  transform: rotate(45deg);
+}
+.bb-mood-pill {
+  display: inline-block; padding: 2px 9px; border-radius: 99px;
+  background: var(--okbg); color: var(--ok); font-size: 11.5px; font-weight: 800;
+}
+.bram-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+.bram-pill-btn {
+  border: 1.5px solid var(--line); background: var(--soft); color: var(--ink);
+  border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+  box-shadow: 0 2px 0 var(--line); min-height: 32px;
+}
+.bram-pill-btn:hover { border-color: var(--mango); background: var(--soft2); }
+.bram-pill-btn.on { background: var(--mango); color: #0D2B24; border-color: var(--mango2); }
+.bb-card {
+  background: var(--surface); border: 2px solid var(--line); border-radius: 20px;
+  padding: 15px; box-shadow: 0 2px 0 var(--line), 0 6px 18px rgba(120,70,10,.06);
+}
+.bb-ring-row { display: flex; align-items: center; gap: 14px; }
+.bb-ring { width: 86px; height: 86px; flex: none; }
+.bb-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.bb-tile {
+  border: 2px solid var(--line); background: var(--surface); border-radius: 20px;
+  padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 5px;
+  min-height: 116px; box-shadow: 0 2px 0 var(--line);
+}
+.bb-tile:hover { border-color: var(--mango); transform: translateY(-2px); }
+.bb-tile .ic {
+  width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: #fff;
+}
+.bb-tile .ic svg { width: 22px; height: 22px; }
+.bb-tile b { font-family: var(--hd); font-size: 1.08rem; color: var(--ink); line-height: 1.1; }
+.bb-tile span { font-size: 0.8rem; color: var(--mute); line-height: 1.3; }
+.bb-wod-word { font-family: var(--hd); font-size: 1.45rem; color: var(--teal); line-height: 1.15; }
+
+/* Interactive Bram Animations (BandBuddy Capybara Energy!) */
+.bram-actor { cursor: pointer; overflow: visible; transform-origin: 50% 90%; user-select: none; }
+.bram-boing { animation: bramBoing .52s cubic-bezier(.28,1.55,.45,1) !important; }
+@keyframes bramBoing {
+  0% { transform: scale(1,1) translateY(0); }
+  25% { transform: scale(1.14,0.86) translateY(4px); }
+  55% { transform: scale(0.92,1.12) translateY(-13px); }
+  80% { transform: scale(1.03,0.97) translateY(0); }
+  100% { transform: scale(1,1) translateY(0); }
+}
+.bram-blink { transform-origin: 90px 70px; animation: bramBlink 4.3s infinite; }
+@keyframes bramBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+.bram-wing-wave { transform-origin: 55px 104px; animation: bramWave 1.5s ease-in-out infinite; }
+@keyframes bramWave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(12deg); } }
+.bram-tulip { transform-origin: 96px 103px; }
+.bram-tulip-toss .bram-tulip { animation: tulipToss .72s cubic-bezier(.25,.9,.35,1) !important; }
+@keyframes tulipToss {
+  0% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-48px) rotate(180deg) scale(1.25); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+.bram-fx {
+  position: fixed; pointer-events: none; z-index: 120;
+  font: 800 1.25rem var(--hd);
+  animation: bramFxRise .95s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes bramFxRise {
+  0% { opacity: 1; transform: translate(-50%,0) scale(.7); }
+  50% { opacity: 1; transform: translate(calc(-50% + var(--dx,0px)),-34px) scale(1.15); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx,0px)),-62px) scale(.9); }
+}
+
+/* Kamus Search inside Kamus View */
+.bb-search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.bb-search-bar .search-wrap { flex: 1 1 200px; }
+.bb-search-bar .search-wrap input { border: 2px solid var(--line); box-shadow: none; background: var(--surface); color: var(--ink); }
+.bb-search-bar select { min-height: 46px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 0 10px; font-weight: 700; flex: 1 1 150px; }
+.bb-search-bar .btn-rand { min-height: 46px; border-radius: 14px; background: var(--soft2); color: var(--ink); border: 2px solid var(--line); font-weight: 800; padding: 0 12px; }
+
+/* Single Column Adaptations for Kamus, Ngobrol, Exam & Practice */
+.dict { grid-template-columns: 1fr !important; }
+.dict .card {
+  position: fixed; left: 50%; transform: translate(-50%, 105%); bottom: 0; top: auto;
+  width: 100%; max-width: 560px; max-height: 90dvh; overflow-y: auto;
+  border-radius: 24px 24px 0 0; z-index: 45; visibility: hidden;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility .28s;
+  padding: 12px 16px calc(26px + env(safe-area-inset-bottom));
+}
+.dict .card.open { transform: translate(-50%, 0); visibility: visible; }
+.close, .grab { display: inline-flex; }
+.grab { display: block; width: 42px; height: 5px; border-radius: 9px; background: var(--line-strong); margin: 0 auto 10px; }
+.mob-sheet-nav { display: flex; align-items: center; gap: 6px; }
+.prac { grid-template-columns: 1fr !important; }
+.ng-layout { grid-template-columns: 1fr !important; }
+.ng-stage { position: static !important; }
+.ng-avatar-wrap { width: 132px !important; height: 132px !important; }
+.ng-avatar-wrap .bram-svg { width: 118px !important; height: 118px !important; }
+.exam-hero { background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%) !important; }
+.exam-lvl-switch { grid-template-columns: 1fr !important; }
+.lat-opt-grid { grid-template-columns: 1fr 1fr; }
+.back-home-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.back-home-btn { border: 0; background: none; color: var(--mute); font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; cursor: pointer; }
+.back-home-btn:hover { color: var(--teal); }
+.bram-lobby { display: none !important; }
+</style>
+</head>
+<body>
+<div id="shell">
+  <header class="top" id="top">
+    <button type="button" class="brand" id="brandHomeBtn" title="Ke Beranda">
+      <span id="brandLogo"></span>
+      <span>
+        <b>Taalhuis</b>
+        <small>Belanda bersama Bram</small>
+      </span>
+    </button>
+    <button type="button" class="top-chip" id="voiceBtn" title="Pengaturan suara Belanda">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="voiceLabel">Suara NL</span>
+    </button>
+    <button type="button" class="bb-iconbtn" id="themeBtn" aria-label="Ganti tema terang atau gelap" title="Tema Terang / Gelap">
+      <span id="themeIco">🌙</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- BERANDA (BandBuddy Clean Home with Interactive Bram!) -->
+    <section class="view" id="v-beranda">
+      <div class="bb-stack">
+        <div class="bb-greet">
+          <button type="button" id="bramHomeTap" title="Ketuk Bram si Grutto!">
+            <span id="bramHomeArt"></span>
+          </button>
+          <div class="bb-bubble">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+              <b style="font-family:var(--hd);font-size:1.18rem">Hoi! Aku Bram</b>
+              <span class="bb-mood-pill" id="bramMoodBadge">Semangat 88%</span>
+            </div>
+            <div style="font-size:0.86rem;color:var(--ink-2);margin-top:3px;line-height:1.4" id="bramTipTxt">Pelan-pelan asal konsisten! Ketuk aku atau pilih menu di bawah ini.</div>
+            <div class="bram-toolbar">
+              <button type="button" class="bram-pill-btn" id="bramPetBtn">Elus</button>
+              <button type="button" class="bram-pill-btn" id="bramTulipBtn">Trik Tulip</button>
+              <button type="button" class="bram-pill-btn" id="bramCoolBtn">Keren</button>
+              <button type="button" class="bram-pill-btn" id="bramWhyBtn">Arti Bram</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-card bb-ring-row">
+          <svg class="bb-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--soft2)" stroke-width="11"/>
+            <circle id="homeRingArc" cx="50" cy="50" r="40" fill="none" stroke="var(--mango)" stroke-width="11" stroke-linecap="round" stroke-dasharray="25 251" transform="rotate(-90 50 50)"/>
+            <text id="homeRingTxt" x="50" y="57" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="currentColor">0 XP</text>
+          </svg>
+          <div style="flex:1">
+            <b style="font-family:var(--hd);font-size:1.12rem;display:block">Jalur Belajar Tanpa Nyawa</b>
+            <span style="font-size:0.84rem;color:var(--mute);display:block;margin:2px 0 8px">15.333 kata &amp; frasa Belanda siap dipelajari bertahap ala Duolingo.</span>
+            <button type="button" class="btn sm mango" id="homeGoBelajar">Lanjut Belajar</button>
+          </div>
+        </div>
+
+        <div class="bb-card" id="homeWodCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span style="font-size:0.78rem;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em">Kata Hari Ini</span>
+            <button type="button" class="btn sm ghost" id="homeWodRand">Acak</button>
+          </div>
+          <div class="bb-wod-word" id="homeWodNl" style="margin-top:4px">goedemorgen</div>
+          <div style="font-size:0.92rem;font-weight:700;color:var(--ink)" id="homeWodId">selamat pagi</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--mute);margin-top:2px" id="homeWodPh">KHU-de-mor-khen</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button type="button" class="btn sm" id="homeWodPlay">Putar Audio</button>
+            <button type="button" class="btn sm ghost" id="homeWodSlow">Pelan</button>
+            <button type="button" class="btn sm ghost" id="homeWodOpen">Buka di Kamus</button>
+          </div>
+        </div>
+
+        <div class="bb-grid2">
+          <button type="button" class="bb-tile" data-jump="ngobrol">
+            <span class="ic" style="background:#0B8F9C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></span>
+            <b>Ngobrol Live</b>
+            <span>Bicara langsung suara NL dengan Bram</span>
+          </button>
+          <button type="button" class="bb-tile" data-jump="ujian">
+            <span class="ic" style="background:#2563EB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>
+            <b>Ujian Resmi NL</b>
+            <span>Inburgering A2 &amp; NT2 B1 mirip aslinya</span>
+          </button>
+          <button type="button" class="bb-tile" data-jump="flashcard">
+            <span class="ic" style="background:#7E5BD6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 8h2a2 2 0 012 2v9a2 2 0 01-2 2h-9"/></svg></span>
+            <b>Kartu &amp; Latihan</b>
+            <span>Flashcard 3D, de/het, konjugasi</span>
+          </button>
+          <button type="button" class="bb-tile" data-jump="bunyi">
+            <span class="ic" style="background:#1E9A57"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6"/></svg></span>
+            <b>Studio Pelafalan</b>
+            <span>Panduan bunyi &amp; pasangan mirip</span>
+          </button>
+          <button type="button" class="bb-tile" data-jump="kalimat">
+            <span class="ic" style="background:#D93A40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg></span>
+            <b>Kalimat &amp; Dialog</b>
+            <span>Rumus V2, kata kerja, dialog</span>
+          </button>
+          <button type="button" class="bb-tile" data-jump="latihan">
+            <span class="ic" style="background:#0E7490"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg></span>
+            <b>Latih Bicara</b>
+            <span>Skor pengucapan lewat mikrofon</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JALUR BELAJAR (DUOLINGO SYSTEM — NO FLAGS, NO LIVES) -->
+    <section class="view" id="v-belajar" hidden></section>
+
+    <!-- NGOBROL LIVE DENGAN BRAM -->
+    <section class="view" id="v-ngobrol" hidden>
+      <div class="back-home-row"><button type="button" class="back-home-btn" data-jump="beranda">← Kembali ke Beranda</button></div>
+      <div id="ngobrolMount"></div>
+    </section>
+
+    <!-- KAMUS PINTAR 15.000+ -->
+    <section class="view" id="v-kamus" hidden>
+      <div class="bb-search-bar">
+        <div class="search-wrap">
+          <svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Cari 15.000+ kata: agak, fiets, gezellig…" aria-label="Cari kata">
+          <span class="kbd-hint" id="qHint">/</span>
+          <button type="button" class="search-clear" id="qClear" hidden aria-label="Hapus pencarian">✕</button>
+        </div>
+        <select id="catSel" aria-label="Kategori"></select>
+        <button type="button" class="btn-rand" id="randBtn">Acak</button>
+      </div>
+      <div class="chips" id="quickChips" role="group" aria-label="Filter cepat"></div>
+      <div class="dict">
+        <div>
+          <div class="list-head">
+            <span class="note" id="count"></span>
+            <span class="note">Biru = <b>de</b> · Hijau = <b>het</b></span>
+          </div>
+          <div class="list" id="list"></div>
+        </div>
+        <article class="card" id="card" aria-label="Detail kata"></article>
+      </div>
+      <div class="scrim" id="scrim" hidden></div>
+    </section>
+
+    <!-- FLASHCARD 3D & LATIHAN -->
+    <section class="view" id="v-flashcard" hidden>
+      <div id="latihanMount"></div>
+    </section>
+
+    <!-- SIMULASI UJIAN RESMI BELANDA (A2 & B1) -->
+    <section class="view" id="v-ujian" hidden>
+      <div id="ujianMount"></div>
+    </section>
+
+    <!-- STUDIO PELAFALAN -->
+    <section class="view" id="v-bunyi" hidden>
+      <div class="back-home-row"><button type="button" class="back-home-btn" data-jump="beranda">← Kembali ke Beranda</button></div>
+      <div class="seg" role="group" aria-label="Mode studio pelafalan">
+        <button type="button" data-bmode="master" aria-pressed="true">Panduan Bunyi</button>
+        <button type="button" data-bmode="pairs" aria-pressed="false">Pasangan Mirip</button>
+      </div>
+      <div id="b-master"></div>
+      <div id="b-pairs" hidden>
+        <p style="margin-top:0;color:var(--ink-2)">Latih telinga membedakan bunyi Belanda yang terdengar mirip. Klik tiap kata atau tekan <b>Bandingkan</b>.</p>
+        <div class="guide" id="pairsGrid"></div>
+      </div>
+    </section>
+
+    <!-- POLA KALIMAT & DIALOG -->
+    <section class="view" id="v-kalimat" hidden>
+      <div class="back-home-row"><button type="button" class="back-home-btn" data-jump="beranda">← Kembali ke Beranda</button></div>
+      <div class="seg" role="group" aria-label="Bagian kalimat">
+        <button type="button" data-s="pola" aria-pressed="true">Pola &amp; Kata Kerja</button>
+        <button type="button" data-s="dialog" aria-pressed="false">Dialog Harian</button>
+      </div>
+      <div id="s-pola">
+        <div class="pats" id="pats"></div>
+      </div>
+      <div id="s-dialog" hidden>
+        <div class="pats" id="dlgs"></div>
+      </div>
+    </section>
+
+    <!-- LATIHAN BICARA -->
+    <section class="view" id="v-latihan" hidden>
+      <div class="back-home-row"><button type="button" class="back-home-btn" data-jump="beranda">← Kembali ke Beranda</button></div>
+      <div class="prac">
+        <article class="card" id="pcard"></article>
+        <aside class="side-panel">
+          <div class="stat">
+            <div><b id="sTot">0</b><span class="note">Dicoba</span></div>
+            <div><b id="sAvg">–</b><span class="note">Rata-rata</span></div>
+            <div><b id="sStreak">0</b><span class="note">Skor ≥80</span></div>
+          </div>
+          <h2 style="font-size:18px;margin-bottom:10px">Riwayat Pengucapan</h2>
+          <ul class="hist" id="hist"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Menu utama">
+    <button role="tab" data-v="beranda" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button role="tab" data-v="belajar" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M7 10v5c0 1.8 2.2 3.2 5 3.2s5-1.4 5-3.2v-5"/></svg>
+      <span>Belajar</span>
+    </button>
+    <button role="tab" data-v="kamus" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span>Kamus</span>
+    </button>
+    <button role="tab" data-v="flashcard" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 9h6M7 13h4"/><path d="M17 8h2a2 2 0 012 2v9a2 2 0 01-2 2h-9a2 2 0 01-2-2v-2"/></svg>
+      <span>Kartu</span>
+    </button>
+    <button role="tab" data-v="ujian" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>Ujian</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL PENGATURAN SUARA BELANDA -->
+<div class="vmodal" id="vModal" hidden>
+  <div class="vpanel" role="dialog" aria-modal="true" aria-labelledby="vModalTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 id="vModalTitle" style="font-size:21px;color:var(--teal)">Pengaturan Suara Belanda</h2>
+      <button type="button" class="mini" id="vClose" aria-label="Tutup">✕</button>
+    </div>
+    <p class="note" style="margin:6px 0 0">Memakai mesin pelafalan asli bahasa Belanda (<i>Algemeen Nederlands</i>) sehingga bunyi <b>g, ui, eu, ij, oe, sch</b> terdengar akurat.</p>
+    <label for="vEngine">Sumber Suara Bahasa Belanda</label>
+    <select id="vEngine"></select>
+    <label>Kecepatan Bicara Standar</label>
+    <div class="speed-pills" id="vSpeeds">
+      <button type="button" data-rate="1">Normal (1.0×)</button>
+      <button type="button" data-rate="0.85">Belajar (0.85×)</button>
+      <button type="button" data-rate="0.7">Lambat (0.7×)</button>
+    </div>
+    <label class="chk-row">
+      <input type="checkbox" id="vAuto">
+      <span style="font-weight:600;color:var(--ink)">Putar suara otomatis saat membuka kata di Kamus</span>
+    </label>
+    <div class="row" style="margin-top:14px" id="pwaInstallRow" hidden>
+      <button type="button" class="btn mango block" id="pwaInstallBtn">Pasang Aplikasi di Layar Utama HP</button>
+    </div>
+    <div class="row" style="margin-top:18px;justify-content:space-between">
+      <button type="button" class="btn pri" id="vTest">Uji Suara Belanda</button>
+      <button type="button" class="btn ghost" id="vDone">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="kata-01.js"></script>
+<script src="kata-02.js"></script>
+<script src="kata-03.js"></script>
+<script src="kata-04.js"></script>
+<script src="kata-05.js"></script>
+<script src="kata-06.js"></script>
+<script src="kata-07.js"></script>
+<script src="kata-08.js"></script>
+<script src="kata-09.js"></script>
+<script src="kata-10.js"></script>
+<script src="kata-11.js"></script>
+<script src="kata-12.js"></script>
+<script src="kata-13.js"></script>
+<script src="kata-14.js"></script>
+<script src="kata-15.js"></script>
+<script src="kata-16.js"></script>
+<script src="kata-17.js"></script>
+<script src="kata-18.js"></script>
+<script src="kata-19.js"></script>
+<script src="kata-20.js"></script>
+<script src="kata-21.js"></script>
+<script src="kata-22.js"></script>
+<script src="kata-23.js"></script>
+<script src="kata-24.js"></script>
+<script src="kata-25.js"></script>
+<script src="kata-26.js"></script>
+<script src="kata-27.js"></script>
+<script src="kata-28.js"></script>
+<script src="kata-29.js"></script>
+<script src="kata-30.js"></script>
+<script src="kata-31.js"></script>
+<script src="kata-32.js"></script>
+<script src="kata-33.js"></script>
+<script src="kata-34.js"></script>
+<script src="kata-35.js"></script>
+<script src="kata-36.js"></script>
+<script src="kata-37.js"></script>
+<script src="kata-38.js"></script>
+<script src="kata-39.js"></script>
+<script src="kata-40.js"></script>
+<script src="kata-41.js"></script>
+<script src="kata-42.js"></script>
+<script src="kata-43.js"></script>
+<script src="kata-44.js"></script>
+<script src="kata-45.js"></script>
+<script src="kata-46.js"></script>
+<script src="pelafalan.js"></script>
+<script>
+{
+  const DA = window.DutchAudio;
+  const W = D.map((r, i) => {
+    const nl = r[0];
+    const m = /^(de|het)\s+/i.exec(nl);
+    return { i, nl, id: r[1], ph: r[2], cat: r[3], exNl: r[4], exId: r[5], art: m ? m[1].toLowerCase() : '' };
+  });
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('kb_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('kb_' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  let favs = new Set(store.get('favs', []));
+  let hist = store.get('hist', []);
+  let sel = W[1] || W[0];
+  let ptarget = null, pmode = 'kata';
+  let artFilter = ''; // '' | 'de' | 'het'
+  let activeDialogIdx = -1;
+  let tts = null, dict = null;
+
+  /* ---------- Tema Terang / Gelap ---------- */
+  function applyTheme(t) {
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+    const isDark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+    $('#themeIco').textContent = isDark ? '☀️' : '🌙';
+  }
+  let curTheme = store.get('theme', '');
+  applyTheme(curTheme);
+  $('#themeBtn').addEventListener('click', () => {
+    const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    curTheme = isDark ? 'light' : 'dark';
+    store.set('theme', curTheme);
+    applyTheme(curTheme);
+  });
+
+  /* ---------- Toast ---------- */
+  let toastT;
+  function toast(m) {
+    const n = $('#toast') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'toast' });
+    n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:14px;z-index:80;font-weight:600;font-size:14.5px;box-shadow:var(--shadow-lg)';
+    n.textContent = m;
+    n.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { n.hidden = true; }, 4500);
+  }
+
+  /* ---------- Integrasi Audio Bahasa Belanda ---------- */
+  function speak(text, slow) {
+    activeDialogIdx = -1;
+    updateDialogButtons();
+    DA.speak(text, { slow: !!slow }).then(ok => {
+      if (!ok && tts) {
+        tts.speak(DA.cleanForDutchTTS(text), { language: 'nl', rate: slow ? 0.7 : 1 }).catch(() => {});
+      } else if (!ok) {
+        toast('Gagal memuat audio Belanda. Pastikan koneksi internet aktif atau pasang suara Dutch (nl-NL) di sistem.');
+      }
+    });
+  }
+
+  /* Modal Pengaturan Suara */
+  function populateVoiceModal() {
+    const voices = DA.getVoices();
+    const selEl = $('#vEngine');
+    selEl.innerHTML = `<option value="cloud">☁️ Suara Neural Belanda Cloud (Otomatis — Direkomendasikan)</option>` +
+      voices.map(v => `<option value="${esc(v.name)}">🔊 ${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+    selEl.value = voices.some(v => v.name === DA.prefs.engine) ? DA.prefs.engine : 'cloud';
+    document.querySelectorAll('#vSpeeds button').forEach(b => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === Number(DA.prefs.rate)));
+    });
+    $('#vAuto').checked = !!DA.prefs.autoSpeak;
+    $('#voiceLabel').textContent = DA.prefs.rate < 1 ? `NL ${DA.prefs.rate}×` : 'Suara NL';
+  }
+  populateVoiceModal();
+  $('#voiceBtn').addEventListener('click', () => { populateVoiceModal(); $('#vModal').hidden = false; });
+  $('#vClose').addEventListener('click', () => { $('#vModal').hidden = true; });
+  $('#vDone').addEventListener('click', () => { $('#vModal').hidden = true; });
+  $('#vModal').addEventListener('click', e => { if (e.target === $('#vModal')) $('#vModal').hidden = true; });
+  $('#vEngine').addEventListener('change', e => { DA.prefs.engine = e.target.value; DA.savePrefs(); populateVoiceModal(); });
+  $('#vSpeeds').addEventListener('click', e => {
+    const b = e.target.closest('[data-rate]');
+    if (!b) return;
+    DA.prefs.rate = Number(b.dataset.rate);
+    DA.savePrefs();
+    populateVoiceModal();
+  });
+  $('#vAuto').addEventListener('change', e => { DA.prefs.autoSpeak = e.target.checked; DA.savePrefs(); });
+  $('#vTest').addEventListener('click', () => speak('Goedemorgen! Welkom bij Taalhuis. Laten we samen Nederlands leren!'));
+
+  /* ---------- Pengenal Suara (Speech Recognition nl-NL) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let listening = false, onHeard = null, onLive = null, buf = '';
+  function setMic(on) {
+    listening = on;
+    document.querySelectorAll('.mic').forEach(b => {
+      b.classList.toggle('live', on);
+      b.innerHTML = on ? '⏹ Berhenti Merekam' : '🎤 Mulai Bicara Bahasa Belanda';
+    });
+  }
+  function listen(heard, live) {
+    if (listening) { stopListen(); return; }
+    DA.stop();
+    onHeard = heard; onLive = live; buf = '';
+    if (dict) {
+      setMic(true);
+      dict.start().catch(e => {
+        setMic(false);
+        toast(e && e.code === 'not_granted' ? 'Mikrofon belum diizinkan. Kamu tetap bisa mengetik jawaban di bawah.' : 'Mikrofon belum siap. Coba lagi atau ketik ucapanmu.');
+      });
+      return;
+    }
+    if (SR) {
+      const r = new SR();
+      r.lang = 'nl-NL';
+      r.interimResults = true;
+      r.maxAlternatives = 3;
+      r.onresult = e => {
+        let fin = '', tmp = '';
+        for (const x of e.results) { x.isFinal ? fin += x[0].transcript : tmp += x[0].transcript; }
+        buf = fin || tmp;
+        onLive && onLive((fin + tmp).trim());
+      };
+      r.onerror = e => {
+        toast(e.error === 'not-allowed'
+          ? 'Akses mikrofon diblokir untuk file lokal. Jalankan lewat Live Server / localhost, atau ketik di kolom bawah.'
+          : 'Suara belum terdengar jelas, coba ucapkan sedikit lebih dekat ke mikrofon.');
+      };
+      r.onend = () => { setMic(false); if (buf && onHeard) onHeard(buf); };
+      window._rec = r;
+      setMic(true);
+      try { r.start(); } catch (e) { setMic(false); }
+      return;
+    }
+    toast('Browser ini belum mendukung mikrofon pengenal suara. Gunakan Chrome/Edge, atau ketik di bawah.');
+  }
+  function stopListen() {
+    if (dict) dict.stop().catch(() => {});
+    else if (window._rec) { try { window._rec.stop(); } catch (e) {} }
+  }
+
+  /* ---------- Penilaian Pengucapan Bahasa Belanda yang Akurat ---------- */
+  const normRaw = s => String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’']/g, "'")
+    .replace(/\b't\b/g, 'het')
+    .replace(/\b'n\b/g, 'een')
+    .replace(/\bz'n\b/g, 'zijn')
+    .replace(/\bm'n\b/g, 'mijn')
+    .replace(/'/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const norm = s => DA.expandDutchNumbers(normRaw(s)).replace(/\s+/g, ' ').trim();
+
+  function lev(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let p = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const c = [i];
+      for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      p = c;
+    }
+    return p[n];
+  }
+  const sim = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
+
+  function gradeSingle(target, said) {
+    const t = norm(target).split(' ').filter(Boolean);
+    const h = norm(said).split(' ').filter(Boolean);
+    const per = t.map(w => ({ w, s: h.length ? Math.max(...h.map(x => sim(w, x))) : 0 }));
+    const wordAvg = per.reduce((a, x) => a + x.s, 0) / Math.max(per.length, 1);
+    const whole = sim(norm(target), norm(said));
+    return { score: Math.round(Math.max(0, Math.min(1, 0.6 * wordAvg + 0.4 * whole)) * 100), per };
+  }
+
+  function grade(target, said) {
+    // Jika target punya alternatif garis miring (mis. "jij / je"), ambil kecocokan tertinggi di antara alternatif atau gabungan
+    const alts = String(target || '').includes('/')
+      ? [target, ...String(target).split('/').map(s => s.trim()).filter(Boolean)]
+      : [target];
+    let best = { score: -1, per: [] };
+    for (const alt of alts) {
+      const g = gradeSingle(alt, said);
+      if (g.score > best.score) best = g;
+    }
+    return best;
+  }
+
+  const verdict = s =>
+    s >= 90 ? 'Luar biasa! Pelafalan Belandamu terdengar sangat jernih dan tepat.' :
+    s >= 75 ? 'Bagus sekali! Hampir sempurna — perhatikan kata berwarna kuning.' :
+    s >= 50 ? 'Cukup mendekati. Dengarkan mode 🐢 Pelan atau 🔍 Per Kata lalu coba lagi.' :
+              'Belum pas. Perhatikan tips bunyi di atas, dengarkan pelan, lalu ulangi per suku kata.';
+
+  function coachHTML(id) {
+    return `<div class="coach" id="${id}">
+      <div class="coach-head">
+        <b style="font-size:15px">🎙️ Studio Latih Pengucapan</b>
+        <span class="note">Pengenal bahasa: <b>nl-NL</b></span>
+      </div>
+      <div class="row"><button class="btn or mic" type="button" style="width:100%;justify-content:center;min-height:48px">🎤 Mulai Bicara Bahasa Belanda</button></div>
+      <div class="heard-box"><span class="note">Terdengar:</span> <div class="heard" data-heard>—</div></div>
+      <div data-res></div>
+      <div class="typed">
+        <input data-typed placeholder="Atau ketik kalimat Belanda untuk simulasi penilaian…" aria-label="Ketik ucapan">
+        <button class="btn" type="button" data-check>Nilai</button>
+      </div>
+    </div>`;
+  }
+
+  function bindCoach(box, getTarget, after) {
+    const heard = box.querySelector('[data-heard]'), res = box.querySelector('[data-res]');
+    const showRes = said => {
+      heard.textContent = said || '—';
+      const tg = getTarget();
+      const g = grade(tg, said);
+      res.innerHTML = `<div class="score-row"><div class="score">${g.score}<span style="font-size:18px;color:var(--mute)">/100</span></div><span style="font-weight:700;color:var(${g.score >= 80 ? '--ok' : g.score >= 50 ? '--mid' : '--bad'})">${esc(verdict(g.score))}</span></div>
+        <div class="meter"><i></i></div>
+        <div class="words">${g.per.map(x => `<span class="${x.s >= .85 ? 'w-ok' : x.s >= .55 ? 'w-mid' : 'w-bad'}">${esc(x.w)}</span>`).join('')}</div>`;
+      requestAnimationFrame(() => { const m = res.querySelector('.meter i'); if (m) m.style.width = g.score + '%'; });
+      hist.unshift({ t: tg, s: g.score });
+      hist = hist.slice(0, 30);
+      store.set('hist', hist);
+      renderStats();
+      after && after(g.score);
+    };
+    box.querySelector('.mic').addEventListener('click', () => listen(showRes, t => { heard.textContent = t; }));
+    const inp = box.querySelector('[data-typed]');
+    box.querySelector('[data-check]').addEventListener('click', () => inp.value.trim() && showRes(inp.value));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim()) showRes(inp.value); });
+  }
+
+  /* ---------- Kamus Pintar ---------- */
+  $('#catSel').innerHTML = `<option value="">Semua kategori (${W.length.toLocaleString('id-ID')})</option><option value="fav">★ Kata Favorit</option>` +
+    Object.entries(CATS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+
+  const QUICK_FILTERS = [
+    ['', 'Semua'],
+    ['fav', '★ Favorit'],
+    ['_de', 'Kata "de"'],
+    ['_het', 'Kata "het"'],
+    ['sapaan', 'Sapaan'],
+    ['frasa', 'Frasa Harian'],
+    ['sambung', 'Keterangan & Sambung'],
+    ['kerja', 'Kata Kerja'],
+    ['makanan', 'Makanan'],
+    ['tempat', 'Tempat & Jalan'],
+    ['sifat', 'Kata Sifat'],
+    ['serapan', 'Mirip Indonesia']
+  ];
+  function renderQuickChips() {
+    const curCat = $('#catSel').value;
+    const activeKey = artFilter ? '_' + artFilter : curCat;
+    $('#quickChips').innerHTML = QUICK_FILTERS.map(([k, label]) =>
+      `<button type="button" class="chip" data-chip="${k}" aria-pressed="${activeKey === k}">${esc(label)}</button>`
+    ).join('');
+  }
+  $('#quickChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-chip]');
+    if (!b) return;
+    const k = b.dataset.chip;
+    if (k === '_de' || k === '_het') {
+      artFilter = artFilter === k.slice(1) ? '' : k.slice(1);
+      $('#catSel').value = '';
+    } else {
+      artFilter = '';
+      $('#catSel').value = k;
+    }
+    shown = 120;
+    const f = filtered();
+    if (f.length && !f.includes(sel)) { sel = f[0]; renderCard(); }
+    renderQuickChips();
+    renderList();
+  });
+
+  let shown = 120;
+  const stripArt = s => s.replace(/^(de|het|een) /, '');
+  function filtered() {
+    const q = normRaw($('#q').value), c = $('#catSel').value;
+    const r = W.filter(w => {
+      if (artFilter && w.art !== artFilter) return false;
+      if (!c) return true;
+      return c === 'fav' ? favs.has(w.i) : w.cat === c;
+    });
+    if (!q) return r;
+    const out = [];
+    for (const w of r) {
+      if (!w._a) { w._a = stripArt(normRaw(w.nl)); w._b = normRaw(w.id); w._bs = w.id.split(/[;,(]/).map(x => normRaw(x)); w._full = normRaw(w.nl); }
+      let s = -1;
+      if (w._a === q || w._full === q || w._bs.includes(q)) s = 0;
+      else if (w._a.startsWith(q) || w._full.startsWith(q) || w._b.startsWith(q)) s = 1;
+      else if (w._a.includes(q) || w._full.includes(q) || w._b.includes(q)) s = 2;
+      if (s >= 0) out.push([s, w]);
+    }
+    return out.sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  }
+
+  function renderList() {
+    const f = filtered();
+    $('#count').textContent = `${f.length.toLocaleString('id-ID')} kata & frasa ditemukan`;
+    const part = f.slice(0, shown);
+    $('#list').innerHTML = f.length
+      ? part.map(w => {
+          const badge = w.art ? `<span class="art-badge art-${w.art}">${w.art}</span>` : '';
+          const bareNl = w.art ? w.nl.slice(w.art.length + 1) : w.nl;
+          return `<button class="item" type="button" data-i="${w.i}" aria-current="${w === sel}">
+            <span class="grow">
+              <span class="item-top">${badge}<b>${esc(bareNl)}</b></span>
+              <span class="sub-id">${esc(w.id)}</span>
+              <span class="sub-ph">${esc(w.ph)}</span>
+            </span>
+            ${favs.has(w.i) ? '<span class="star" aria-label="Favorit">★</span>' : ''}
+            <span class="qplay" data-say="${w.i}" title="Putar pelafalan Belanda" aria-label="Dengarkan">🔊</span>
+          </button>`;
+        }).join('') +
+        (f.length > shown ? `<button class="btn" type="button" id="more" style="justify-content:center;width:100%">Tampilkan lebih banyak (${(f.length - shown).toLocaleString('id-ID')} lagi)</button>` : '')
+      : '<div class="empty">Tidak ada kata yang cocok. Coba kata kunci lain atau pilih “Semua”.</div>';
+  }
+
+  function clickableWords(sentence, cls) {
+    return String(sentence || '').split(/(\s+)/).map((tok, idx) => {
+      if (/^\s+$/.test(tok)) return tok;
+      if (tok === '…' || tok === '/') return esc(tok);
+      const wordIdx = Math.floor(idx / 2);
+      const cleanW = tok.replace(/^[“"'(]+|[.,!?;:”"')]+$/g, '');
+      if (!cleanW) return esc(tok);
+      return `<span class="${cls}" data-wclick="${esc(cleanW)}" data-widx="${wordIdx}" title="Klik untuk dengar pelafalan kata '${esc(cleanW)}'">${esc(tok)}</span>`;
+    }).join('');
+  }
+
+  function renderCard(autoPlayNow) {
+    const w = sel;
+    if (!w) return;
+    DA.preload(w.nl);
+    const tips = DA.analyzeDutchWord(w.nl);
+    const ipa = DA.approxDutchIPA(w.ph);
+    const artInfo = w.art === 'de'
+      ? '<span class="art-badge art-de" title="Kata benda bergender umum (de-woord)">Kata benda “de”</span>'
+      : w.art === 'het'
+      ? '<span class="art-badge art-het" title="Kata benda netral (het-woord)">Kata benda “het”</span>'
+      : '';
+
+    $('#card').innerHTML = `
+      <span class="grab"></span>
+      <div class="card-badges">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="cat">${esc(CATS[w.cat] || w.cat)}</span>
+          ${artInfo}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="mob-sheet-nav">
+            <button type="button" data-a="prev" title="Kata sebelumnya" aria-label="Kata sebelumnya">‹</button>
+            <button type="button" data-a="next" title="Kata berikutnya" aria-label="Kata berikutnya">›</button>
+          </div>
+          <button class="close" type="button" data-a="x" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+
+      <h2 class="hw" id="cardHw">${clickableWords(w.nl, 'hw-w')}</h2>
+      <div class="mean">${esc(w.id)}</div>
+
+      <div class="pron-box">
+        <div class="pron-row">
+          <span class="pron-label">Panduan Pelafalan · HURUF BESAR = Tekanan</span>
+          ${ipa ? `<span class="ipa-badge" title="Perkiraan notasi fonetik IPA Belanda">${esc(ipa)}</span>` : ''}
+        </div>
+        <div class="ph-line">${DA.formatPhoneticHTML(w.ph, esc)}</div>
+        ${tips.length ? `<div class="pron-tips">${tips.map(t => `<div class="pron-tip"><code>${esc(t.badge)}</code><span>${esc(t.desc)}</span></div>`).join('')}</div>` : ''}
+      </div>
+
+      <div class="audio-actions">
+        <button class="btn pri" type="button" data-a="n">🔊 Dengarkan</button>
+        <button class="btn" type="button" data-a="s">🐢 Pelan</button>
+        <button class="btn" type="button" data-a="w">🔍 Eja Per Kata</button>
+        <button class="btn" type="button" data-a="f">${favs.has(w.i) ? '★ Tersimpan' : '☆ Favorit'}</button>
+      </div>
+
+      <div class="ex">
+        <div class="ex-head">
+          <span class="pron-label">Contoh Kalimat (Klik kata untuk dengar satu per satu)</span>
+        </div>
+        <div class="nl" id="cardExNl">${clickableWords(w.exNl, 'ex-w')}</div>
+        <div class="id">${esc(w.exId)}</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" type="button" data-a="en">🔊 Putar Kalimat</button>
+          <button class="btn" type="button" data-a="es">🐢 Kalimat Pelan</button>
+          <button class="btn" type="button" data-a="ew">🔍 Kalimat Per Kata</button>
+        </div>
+      </div>
+
+      ${coachHTML('kcoach')}
+    `;
+    bindCoach($('#kcoach'), () => sel.nl.replace(/…/g, '').trim());
+    if (autoPlayNow && DA.prefs.autoSpeak) speak(w.nl);
+  }
+
+  $('#card').addEventListener('click', e => {
+    const wc = e.target.closest('[data-wclick]');
+    if (wc) {
+      wc.classList.add('active-w');
+      setTimeout(() => wc.classList.remove('active-w'), 650);
+      speak(wc.dataset.wclick);
+      return;
+    }
+    const a = e.target.closest('[data-a]');
+    if (!a) return;
+    const k = a.dataset.a;
+    if (k === 'x') { closeSheet(); return; }
+    if (k === 'prev' || k === 'next') {
+      const f = filtered();
+      if (f.length > 1) {
+        const idx = Math.max(0, f.indexOf(sel));
+        sel = f[(idx + (k === 'next' ? 1 : f.length - 1)) % f.length];
+        renderList();
+        renderCard(true);
+        $('#card').scrollTop = 0;
+      }
+      return;
+    }
+    if (k === 'n') speak(sel.nl);
+    if (k === 's') speak(sel.nl, 1);
+    if (k === 'w') {
+      const container = $('#cardHw');
+      DA.speakWordByWord(sel.nl, idx => {
+        container.querySelectorAll('.hw-w').forEach(el => el.classList.toggle('active-w', +el.dataset.widx === idx));
+      });
+    }
+    if (k === 'en') speak(sel.exNl);
+    if (k === 'es') speak(sel.exNl, 1);
+    if (k === 'ew') {
+      const container = $('#cardExNl');
+      DA.speakWordByWord(sel.exNl, idx => {
+        container.querySelectorAll('.ex-w').forEach(el => el.classList.toggle('active-w', +el.dataset.widx === idx));
+      });
+    }
+    if (k === 'f') {
+      favs.has(sel.i) ? favs.delete(sel.i) : favs.add(sel.i);
+      store.set('favs', [...favs]);
+      a.textContent = favs.has(sel.i) ? '★ Tersimpan' : '☆ Favorit';
+      renderList();
+    }
+  });
+
+  $('#list').addEventListener('click', e => {
+    if (e.target.closest('#more')) { shown += 120; renderList(); return; }
+    const say = e.target.closest('[data-say]');
+    const it = e.target.closest('[data-i]');
+    if (!it) return;
+    sel = W[+it.dataset.i];
+    if (say) speak(sel.nl);
+    renderList();
+    renderCard(!say);
+    if (isMobile() && !say) openSheet();
+  });
+
+  const isMobile = () => matchMedia('(max-width: 820px)').matches;
+  function openSheet() { $('#card').classList.add('open'); $('#scrim').hidden = false; document.body.style.overflow = 'hidden'; $('#card').scrollTop = 0; }
+  function closeSheet() { $('#card').classList.remove('open'); $('#scrim').hidden = true; document.body.style.overflow = ''; if (listening) stopListen(); }
+  $('#scrim').addEventListener('click', closeSheet);
+
+  let ty0 = null;
+  $('#card').addEventListener('touchstart', e => { ty0 = $('#card').scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  $('#card').addEventListener('touchend', e => { if (ty0 !== null && e.changedTouches[0].clientY - ty0 > 90) closeSheet(); ty0 = null; }, { passive: true });
+
+  /* Pencarian & Kata Acak */
+  function syncSearchUI() {
+    const hasVal = !!$('#q').value.length;
+    $('#qClear').hidden = !hasVal;
+    $('#qHint').hidden = hasVal;
+  }
+  $('#q').addEventListener('input', () => {
+    syncSearchUI();
+    if (document.body.dataset.v !== 'kamus' && document.body.dataset.v !== 'latihan') show('kamus');
+    shown = 120;
+    renderList();
+    const f = filtered();
+    if (f.length && !f.includes(sel)) { sel = f[0]; renderCard(); renderList(); }
+  });
+  $('#qClear').addEventListener('click', () => {
+    $('#q').value = '';
+    syncSearchUI();
+    shown = 120;
+    renderList();
+    $('#q').focus();
+  });
+  $('#catSel').addEventListener('change', () => {
+    artFilter = '';
+    shown = 120;
+    const f = filtered();
+    if (f.length) { sel = f[0]; renderCard(); }
+    renderQuickChips();
+    renderList();
+  });
+  $('#randBtn').addEventListener('click', () => {
+    const pool = filtered().length ? filtered() : W;
+    sel = pool[Math.floor(Math.random() * pool.length)];
+    if (document.body.dataset.v !== 'kamus') show('kamus');
+    renderList();
+    renderCard();
+    speak(sel.nl);
+    if (isMobile()) openSheet();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && $('#lesson')?.hidden !== false) {
+      e.preventDefault();
+      if (document.body.dataset.v !== 'kamus') show('kamus');
+      $('#q').focus();
+    }
+    if (e.key === 'Escape') {
+      if (!$('#vModal').hidden) $('#vModal').hidden = true;
+      else if ($('#card').classList.contains('open')) closeSheet();
+    }
+  });
+
+  /* ---------- Latihan Bicara ---------- */
+  function nextTarget() {
+    const pool = filtered().length ? filtered() : W;
+    ptarget = pool[Math.floor(Math.random() * pool.length)];
+    renderPractice();
+  }
+  function ptext() { return (pmode === 'kata' ? ptarget.nl : ptarget.exNl).replace(/…/g, '').trim(); }
+  function renderPractice() {
+    const w = ptarget;
+    if (!w) return;
+    const targetStr = pmode === 'kata' ? w.nl : w.exNl;
+    const tips = DA.analyzeDutchWord(targetStr);
+    $('#pcard').innerHTML = `
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="cat">${esc(CATS[w.cat] || 'Kalimat Pilihan')}</span>
+        <div class="seg" style="margin:0">
+          <button type="button" data-m="kata" aria-pressed="${pmode === 'kata'}">Kata</button>
+          <button type="button" data-m="kalimat" aria-pressed="${pmode === 'kalimat'}">Kalimat</button>
+        </div>
+      </div>
+      <h2 class="hw" id="pracHw">${clickableWords(targetStr, 'hw-w')}</h2>
+      <div class="mean">${esc(pmode === 'kata' ? w.id : w.exId)}</div>
+      <div class="pron-box">
+        ${pmode === 'kata' && w.ph
+          ? `<div class="pron-row"><span class="pron-label">Cara Baca</span><span class="ipa-badge">${esc(DA.approxDutchIPA(w.ph))}</span></div><div class="ph-line">${DA.formatPhoneticHTML(w.ph, esc)}</div>`
+          : `<div class="pron-label">Klik kata mana saja di atas untuk mendengar per kata sebelum merekam seluruh kalimat.</div>`
+        }
+        ${tips.length ? `<div class="pron-tips">${tips.map(t => `<div class="pron-tip"><code>${esc(t.badge)}</code><span>${esc(t.desc)}</span></div>`).join('')}</div>` : ''}
+      </div>
+      <div class="row">
+        <button class="btn pri" type="button" data-p="n">🔊 Dengarkan</button>
+        <button class="btn" type="button" data-p="s">🐢 Pelan</button>
+        <button class="btn" type="button" data-p="w">🔍 Per Kata</button>
+        <button class="btn" type="button" data-p="x">Soal Berikutnya →</button>
+      </div>
+      ${coachHTML('pcoach')}
+    `;
+    bindCoach($('#pcoach'), ptext);
+  }
+  $('#pcard').addEventListener('click', e => {
+    const wc = e.target.closest('[data-wclick]');
+    if (wc) { speak(wc.dataset.wclick); return; }
+    const m = e.target.closest('[data-m]');
+    if (m) { pmode = m.dataset.m; renderPractice(); return; }
+    const p = e.target.closest('[data-p]');
+    if (!p) return;
+    if (p.dataset.p === 'n') speak(ptext());
+    if (p.dataset.p === 's') speak(ptext(), 1);
+    if (p.dataset.p === 'w') {
+      const container = $('#pracHw');
+      DA.speakWordByWord(ptext(), idx => {
+        container.querySelectorAll('.hw-w').forEach(el => el.classList.toggle('active-w', +el.dataset.widx === idx));
+      });
+    }
+    if (p.dataset.p === 'x') nextTarget();
+  });
+
+  function renderStats() {
+    $('#sTot').textContent = hist.length;
+    $('#sAvg').textContent = hist.length ? Math.round(hist.reduce((a, x) => a + x.s, 0) / hist.length) : '–';
+    let st = 0;
+    for (const h of hist) { if (h.s >= 80) st++; else break; }
+    $('#sStreak').textContent = st;
+    $('#hist').innerHTML = hist.length
+      ? hist.slice(0, 10).map(h => `<li><span>${esc(h.t)}</span><em style="background:color-mix(in srgb,var(${h.s >= 80 ? '--ok' : h.s >= 50 ? '--mid' : '--bad'}) 16%,transparent);color:var(${h.s >= 80 ? '--ok' : h.s >= 50 ? '--mid' : '--bad'})">${h.s}</em></li>`).join('')
+      : '<li class="note">Belum ada latihan suara. Tekan tombol mikrofon untuk mencoba!</li>';
+  }
+
+  /* ---------- Susunan Kalimat, Konjugasi Interaktif & Percakapan ---------- */
+  const exRow = (nl, id, spk, lineIdx) =>
+    `<li data-line="${lineIdx ?? ''}">
+      ${spk ? `<span class="spk-avatar ${spk === 'B' ? 'b' : ''}">${spk}</span>` : ''}
+      <span class="t"><b>${esc(nl)}</b><span>${esc(id)}</span></span>
+      <button class="mini" type="button" data-say="${esc(nl)}" title="Putar normal" aria-label="Dengarkan">🔊</button>
+      <button class="mini" type="button" data-slow="${esc(nl)}" title="Putar pelan" aria-label="Dengarkan pelan">🐢</button>
+      <button class="mini" type="button" data-lat="${esc(nl)}" data-id="${esc(id)}">Latih</button>
+    </li>`;
+
+  const SUBJ_SPEAK = ['Ik', 'Jij', 'U', 'Hij', 'Wij'];
+  $('#pats').innerHTML = PATS.map(p => `
+    <div class="pat">
+      <h3>${esc(p.t)}</h3>
+      <div class="formula">${esc(p.f)}</div>
+      <p>${esc(p.d)}</p>
+      <ul class="exl">${p.ex.map(e => exRow(e[0], e[1])).join('')}</ul>
+    </div>`).join('') +
+    `<div class="pat">
+      <h3>Konjugasi Kata Kerja Utama (Klik untuk Dengar)</h3>
+      <p>Ketuk bentuk kata kerja mana saja untuk mendengar pengucapan subjek + kata kerja dalam bahasa Belanda.</p>
+      <div style="overflow-x:auto">
+        <table class="conj">
+          <thead><tr><th>Subjek</th><th>zijn (adalah)</th><th>hebben (punya)</th><th>eten (makan)</th></tr></thead>
+          <tbody>
+            ${CONJ.map((r, ri) => `<tr>${r.map((c, ci) => ci === 0
+              ? `<th>${esc(c)}</th>`
+              : `<td><button type="button" class="conj-btn" data-say="${esc(SUBJ_SPEAK[ri] + ' ' + c)}">🔊 ${esc(c)}</button></td>`
+            ).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <ul class="exl">${exRow('Ik ben student.', 'Saya mahasiswa.')}${exRow('Hij heeft een fiets.', 'Dia punya sepeda.')}</ul>
+    </div>`;
+
+  $('#dlgs').innerHTML = DLG.map((d, i) => `
+    <div class="pat" data-dlgcard="${i}">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">${esc(d.t)}</h3>
+        <button class="btn pri" type="button" data-all="${i}">▶ Putar Percakapan</button>
+      </div>
+      <ul class="exl">${d.l.map((l, li) => exRow(l[1], l[2], l[0], li)).join('')}</ul>
+    </div>`).join('');
+
+  function updateDialogButtons() {
+    document.querySelectorAll('[data-all]').forEach(b => {
+      const idx = +b.dataset.all;
+      const on = idx === activeDialogIdx;
+      b.textContent = on ? '⏹ Hentikan' : '▶ Putar Percakapan';
+      b.classList.toggle('or', on);
+      b.classList.toggle('pri', !on);
+    });
+    if (activeDialogIdx < 0) {
+      document.querySelectorAll('.playing-line').forEach(el => el.classList.remove('playing-line'));
+    }
+  }
+
+  $('#v-kalimat').addEventListener('click', e => {
+    const s = e.target.closest('[data-s]');
+    if (s) {
+      document.querySelectorAll('#v-kalimat .seg button').forEach(b => b.setAttribute('aria-pressed', b === s));
+      $('#s-pola').hidden = s.dataset.s !== 'pola';
+      $('#s-dialog').hidden = s.dataset.s !== 'dialog';
+      return;
+    }
+    const a = e.target.closest('[data-all]');
+    if (a) {
+      const idx = +a.dataset.all;
+      if (activeDialogIdx === idx) {
+        DA.stop();
+        activeDialogIdx = -1;
+        updateDialogButtons();
+        return;
+      }
+      activeDialogIdx = idx;
+      updateDialogButtons();
+      const card = document.querySelector(`[data-dlgcard="${idx}"]`);
+      DA.speakSequence(DLG[idx].l.map(l => [l[0], l[1]]), lineIdx => {
+        document.querySelectorAll('.playing-line').forEach(el => el.classList.remove('playing-line'));
+        if (lineIdx >= 0 && card) {
+          const row = card.querySelector(`[data-line="${lineIdx}"]`);
+          if (row) row.classList.add('playing-line');
+        } else {
+          activeDialogIdx = -1;
+          updateDialogButtons();
+        }
+      });
+      return;
+    }
+    const say = e.target.closest('[data-say]');
+    if (say) { speak(say.dataset.say); return; }
+    const slow = e.target.closest('[data-slow]');
+    if (slow) { speak(slow.dataset.slow, 1); return; }
+    const lat = e.target.closest('[data-lat]');
+    if (lat) {
+      const t = lat.dataset.lat;
+      ptarget = { nl: t, id: lat.dataset.id, exNl: t, exId: lat.dataset.id, ph: '', cat: '_k' };
+      pmode = 'kalimat';
+      show('latihan');
+      renderPractice();
+      history.replaceState(null, '', '#latihan');
+    }
+  });
+
+  /* ---------- Studio Pelafalan & Pasangan Minimal ---------- */
+  $('#b-master').innerHTML = DA.SOUND_MASTERCLASS.map(sec => `
+    <div class="sound-section">
+      <h2>${esc(sec.group)}</h2>
+      <p>${esc(sec.desc)}</p>
+      <div class="guide">
+        ${sec.items.map(it => `
+          <article class="g">
+            <div class="g-head">
+              <div class="hw">${esc(it.g)}</div>
+              <span class="g-ipa">${esc(it.ipa)}</span>
+            </div>
+            <p class="g-rule">${esc(it.rule)}</p>
+            <div class="g-exs">
+              ${it.ex.map(([nl, ph, id]) => `
+                <div class="g-ex">
+                  <div>
+                    <b>${esc(nl)}</b>
+                    <small>${esc(ph)} — ${esc(id)}</small>
+                  </div>
+                  <div style="display:flex;gap:5px">
+                    <button type="button" class="mini" data-say="${esc(nl)}" title="Putar normal">🔊</button>
+                    <button type="button" class="mini" data-slow="${esc(nl)}" title="Putar pelan">🐢</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </article>`).join('')}
+      </div>
+    </div>`).join('');
+
+  $('#pairsGrid').innerHTML = DA.MINIMAL_PAIRS.map((p, idx) => {
+    const words = [p.a, p.b, ...(p.c ? [p.c] : [])];
+    return `<article class="pair-card">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+        <h3 style="font-size:19px;color:var(--delft)">${esc(p.title)}</h3>
+        <button type="button" class="mini" data-pair="${idx}">🔊 Bandingkan</button>
+      </div>
+      <div class="pair-grid">
+        ${words.map(([nl, ph, id]) => `
+          <button type="button" class="pair-item" data-say="${esc(nl)}">
+            <b>🔊 ${esc(nl)}</b>
+            <code>${esc(ph)}</code>
+            <span>${esc(id)}</span>
+          </button>`).join('')}
+      </div>
+      <p class="note" style="margin:0">${esc(p.note)}</p>
+    </article>`;
+  }).join('');
+
+  $('#v-bunyi').addEventListener('click', e => {
+    const bm = e.target.closest('[data-bmode]');
+    if (bm) {
+      document.querySelectorAll('#v-bunyi .seg button').forEach(b => b.setAttribute('aria-pressed', b === bm));
+      $('#b-master').hidden = bm.dataset.bmode !== 'master';
+      $('#b-pairs').hidden = bm.dataset.bmode !== 'pairs';
+      return;
+    }
+    const say = e.target.closest('[data-say]');
+    if (say) { speak(say.dataset.say); return; }
+    const slow = e.target.closest('[data-slow]');
+    if (slow) { speak(slow.dataset.slow, 1); return; }
+    const pr = e.target.closest('[data-pair]');
+    if (pr) {
+      const p = DA.MINIMAL_PAIRS[+pr.dataset.pair];
+      const list = [p.a, p.b, ...(p.c ? [p.c] : [])].map(x => ['A', x[0]]);
+      DA.speakSequence(list);
+    }
+  });
+
+  /* ---------- Navigasi Tab ---------- */
+  function show(v) {
+    document.body.dataset.v = v;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+    document.querySelectorAll('.view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
+    if (v === 'latihan' && !ptarget) nextTarget();
+    if (listening) stopListen();
+    if ($('#card').classList.contains('open')) closeSheet();
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new CustomEvent('kb:view', { detail: v }));
+  }
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]');
+    if (b) { show(b.dataset.v); history.replaceState(null, '', '#' + b.dataset.v); }
+  });
+
+  renderQuickChips();
+  renderList();
+  renderCard();
+  renderStats();
+  const h = location.hash.slice(1);
+  show(['beranda', 'belajar', 'ngobrol', 'kamus', 'flashcard', 'ujian', 'kalimat', 'latihan', 'bunyi'].includes(h) ? h : 'beranda');
+
+  window.KB = {
+    W, CATS, speak, listen,
+    stopListen: () => { if (listening) stopListen(); },
+    grade, norm, esc, toast, store,
+    canSpeak: () => !!(dict || SR),
+    show: v => show(v)
+  };
+
+  /* ---------- Dukungan Pasang Aplikasi di HP (PWA) ---------- */
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const row = $('#pwaInstallRow');
+    if (row) row.hidden = false;
+  });
+  $('#pwaInstallBtn')?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice.catch(() => {});
+    deferredPrompt = null;
+    $('#pwaInstallRow').hidden = true;
+  });
+  if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  /* ---------- Kemampuan Platform Opsional ---------- */
+  if (window.claude && claude.use) {
+    claude.use('tts').then(t => { tts = t; }).catch(() => {});
+    claude.use('dictation').then(d => {
+      if (!d) return;
+      dict = d;
+      d.onPartial(({ text }) => { const live = onLive; live && live((buf + ' ' + text).trim()); });
+      d.onFinal(({ text }) => { buf = (buf + ' ' + text).trim(); onLive && onLive(buf); });
+      d.onState(({ state }) => {
+        if (state === 'listening') setMic(true);
+        else if (state === 'idle') { const was = listening; setMic(false); if (was && buf && onHeard) onHeard(buf); }
+      });
+    }).catch(() => {});
+  }
+}
+</script>
+<script src="mascot.js"></script>
+<script src="belajar.js"></script>
+<script src="ngobrol.js"></script>
+<script src="latihan.js"></script>
+<script src="ujian.js"></script>
+<script>
+  (function () {
+    const BM = window.BramMascot;
+    const K = window.KB;
+    if (BM) {
+      const bl = document.getElementById('brandLogo');
+      if (bl) bl.innerHTML = BM.logo(36);
+      const drawHomeBram = () => {
+        const el = document.getElementById('bramHomeArt');
+        if (el) el.innerHTML = BM.svg('wave', 114);
+      };
+      drawHomeBram();
+      document.getElementById('bramPetBtn')?.addEventListener('click', () => BM.pet());
+      document.getElementById('bramTulipBtn')?.addEventListener('click', () => BM.tossTulip());
+      document.getElementById('bramCoolBtn')?.addEventListener('click', e => {
+        const on = BM.toggleCool();
+        e.currentTarget.classList.toggle('on', on);
+        drawHomeBram();
+      });
+      document.getElementById('bramWhyBtn')?.addEventListener('click', () => BM.openPhilosophyModal());
+    }
+
+    // Home brand & navigation shortcuts
+    document.getElementById('brandHomeBtn')?.addEventListener('click', () => K && K.show('beranda'));
+    document.getElementById('homeGoBelajar')?.addEventListener('click', () => K && K.show('belajar'));
+    document.querySelectorAll('[data-jump]').forEach(el => {
+      el.addEventListener('click', () => {
+        const dest = el.getAttribute('data-jump');
+        if (dest === 'ngobrol' && window.NgobrolApp && window.NgobrolApp.openAndGreet) {
+          window.NgobrolApp.openAndGreet();
+        } else if (K && dest) {
+          K.show(dest);
+          history.replaceState(null, '', '#' + dest);
+        }
+      });
+    });
+
+    // Update Home Progress Ring from real localStorage XP
+    function syncHomeRing() {
+      try {
+        const p = JSON.parse(localStorage.getItem('kb_progress') || '{}') || {};
+        const xp = Number(p.xp || 0);
+        const arc = document.getElementById('homeRingArc');
+        const txt = document.getElementById('homeRingTxt');
+        const C = 2 * Math.PI * 40;
+        const frac = Math.min(1, Math.max(0.08, (xp % 300) / 300));
+        if (arc) arc.setAttribute('stroke-dasharray', `${(C * frac).toFixed(1)} ${C.toFixed(1)}`);
+        if (txt) txt.textContent = `${xp} XP`;
+      } catch (e) {}
+    }
+    syncHomeRing();
+    window.addEventListener('kb:view', e => { if (e.detail === 'beranda') syncHomeRing(); });
+
+    // Kata Hari Ini (Real word from 15,333+ dictionary!)
+    let wodItem = (K && K.W && K.W.length) ? K.W[Math.floor((Date.now() / 86400000) % K.W.length)] : null;
+    function renderWod() {
+      if (!wodItem) return;
+      const nl = document.getElementById('homeWodNl');
+      const id = document.getElementById('homeWodId');
+      const ph = document.getElementById('homeWodPh');
+      if (nl) nl.textContent = wodItem.nl;
+      if (id) id.textContent = wodItem.id;
+      if (ph) ph.textContent = wodItem.ph;
+    }
+    renderWod();
+    document.getElementById('homeWodRand')?.addEventListener('click', () => {
+      if (K && K.W && K.W.length) {
+        wodItem = K.W[Math.floor(Math.random() * K.W.length)];
+        renderWod();
+      }
+    });
+    document.getElementById('homeWodPlay')?.addEventListener('click', () => wodItem && K && K.speak(wodItem.nl, false));
+    document.getElementById('homeWodSlow')?.addEventListener('click', () => wodItem && K && K.speak(wodItem.nl, true));
+    document.getElementById('homeWodOpen')?.addEventListener('click', () => {
+      if (!wodItem || !K) return;
+      K.show('kamus');
+      const q = document.getElementById('q');
+      if (q) { q.value = wodItem.nl; q.dispatchEvent(new Event('input')); }
+    });
+
+    if (window.NgobrolApp) window.NgobrolApp.init();
+    if (window.LatihanApp) window.LatihanApp.init();
+    if (window.UjianApp) window.UjianApp.init();
+  })();
+</script>
+</body>
+</html>
