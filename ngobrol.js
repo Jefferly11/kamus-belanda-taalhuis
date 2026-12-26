@@ -142,6 +142,60 @@
       };
     }
 
+    // 2b. Ucapan hari raya & momen spesial (Natal, Tahun Baru, Ulang Tahun, Paskah, Idul Fitri)
+    if (/kerst|natal/.test(t)) {
+      return {
+        nl: 'Vrolijk Kerstfeest en hele fijne kerstdagen! Wat gezellig! Vier je Kerst samen met familie of vrienden?',
+        id: 'Selamat Natal dan selamat hari Natal! Asyik sekali! Apakah kamu merayakan Natal bersama keluarga atau teman-teman?',
+        ph: 'FRO-lek KERST-feyst en HEY-le FEI-ne KERST-da-khen! wat khe-ZE-likh!',
+        pose: 'cheer',
+        tip,
+        chips: ['Fijne kerstdagen, Bram!', 'Ik vier Kerst met mijn familie.', 'Alvast een gelukkig nieuwjaar!']
+      };
+    }
+    if (/nieuwjaar|beste wensen|jaarwisseling|uiteinde/.test(t)) {
+      return {
+        nl: 'Gelukkig nieuwjaar en de beste wensen voor het nieuwe jaar! Heb je al oliebollen gegeten?',
+        id: 'Selamat tahun baru dan segala doa terbaik untuk tahun baru! Apakah kamu sudah makan kue oliebol?',
+        ph: 'khe-LÜ-kikh NIW-yar en de BES-te WEN-sen for et NI-we YAR!',
+        pose: 'cheer',
+        tip,
+        chips: ['De beste wensen, Bram!', 'Ja, oliebollen zijn heel lekker!', 'Fijne feestdagen!']
+      };
+    }
+    if (/gefeliciteerd|verjaardag|jarig|pasen|suikerfeest|koningsdag|feestdagen/.test(t)) {
+      return {
+        nl: 'Hartelijk gefeliciteerd en hele fijne feestdagen gewenst! Maak er een prachtige, gezellige dag van!',
+        id: 'Selamat berbahagia dan selamat hari raya! Semoga harimu indah dan penuh kehangatan!',
+        ph: 'HAR-te-lek khe-fe-li-si-TEYRT en HEY-le FEI-ne FEYST-da-khen khe-WENST!',
+        pose: 'cheer',
+        tip,
+        chips: ['Super bedankt, Bram!', 'Jij ook een fijne dag!', 'Wat lief van je!']
+      };
+    }
+
+    // 2c. Latihan ngobrol sopan (orang lebih tua: u/uw) vs santai (sepantaran: jij/je)
+    if (/hoe maakt u het|aangenaam|meneer|mevrouw|zou u|kunt u|neemt u|uw\b|uzelf/.test(t)) {
+      return {
+        nl: 'Wat spreekt u netjes en beleefd Nederlands! Met “u” en “uw” klinkt u meteen heel respectvol tegenover oudere mensen. Zeg maar “jij” tegen mij hoor!',
+        id: 'Bahasa Belanda Anda rapi dan sopan sekali! Dengan memakai “u” dan “uw”, Anda langsung terdengar sangat menghormati orang yang lebih tua. Tapi ke aku panggil “jij” saja ya!',
+        ph: 'wat SPREYKT ü NE-tyes en be-LEYFT NEY-der-lants! ZEKH mar YEI TEY-khen mei hor!',
+        pose: 'cheer',
+        tip,
+        chips: ['Dank u wel voor uw advies!', 'Zou ik u iets mogen vragen?', 'Ik wens u een hele fijne dag!']
+      };
+    }
+    if (/hoe gaat ie|alles chill|alles kits|maat|chillen|lekker man|spook je uit|later!/.test(t)) {
+      return {
+        nl: 'Hé maat, lekker bezig! Dat klinkt echt als een echte Nederlander onder vrienden. Alles chill hier! Zin om nog even verder te oefenen?',
+        id: 'Hei bro, mantap! Kedengarannya persis orang Belanda asli kalau lagi ngobrol sama teman sepantaran. Semua santai di sini! Mau lanjut latihan lagi?',
+        ph: 'HEY mat, LE-ker BEY-zikh! A-les TSYIL hir!',
+        pose: 'cheer',
+        tip,
+        chips: ['Ja, lijkt me leuk!', 'Echt chill, laten we doorgaan!', 'Tot later, maat!']
+      };
+    }
+
     // 3. Sapaan & kabar
     if (/^(hoi|hallo|hey|goedemorgen|goedemiddag|goedenavond|dag)\b/.test(t) && t.split(/\s+/).length <= 4) {
       return pick([

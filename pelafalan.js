@@ -153,9 +153,12 @@
     emitState(false, '');
   }
 
+  const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
   function playSingleUrl(url, playbackRate, token) {
     return new Promise((resolve, reject) => {
       if (token !== playToken) return resolve(false);
+      if (isOffline()) return reject(new Error('offline'));
       const a = sharedAudio || new Audio();
       a.muted = false;
       a.referrerPolicy = 'no-referrer';
@@ -163,7 +166,7 @@
       let settled = false;
       const timer = setTimeout(() => {
         if (!settled) { settled = true; try { a.pause(); } catch (e) {} reject(new Error('timeout')); }
-      }, 7500);
+      }, 2800);
 
       a.oncanplay = () => {
         clearTimeout(timer);
@@ -195,6 +198,7 @@
   }
 
   async function playChunkCloud(chunk, slow, rateOverride, token) {
+    if (isOffline()) return false;
     const cacheKey = `${slow ? 'S' : 'N'}:${prefs.rate}:${chunk}`;
     const urls = buildCloudUrls(chunk, slow);
     if (audioCache.has(cacheKey)) {
@@ -242,7 +246,7 @@
   async function speakDutch(rawText, opts = {}) {
     const slow = !!(opts === 1 || opts === true || (opts && opts.slow));
     const pitch = opts && opts.pitch ? opts.pitch : 1;
-    const onDone = opts && opts.onDone;
+    const onDone = opts && (opts.onDone || opts.onEnd);
     const text = cleanForDutchTTS(rawText);
     if (!text) return false;
 
@@ -258,7 +262,7 @@
       success = await playWithVoice(text, chosenVoice, slow, pitch, myToken);
     }
 
-    if (!success && myToken === playToken) {
+    if (!success && myToken === playToken && !isOffline()) {
       const chunks = splitChunks(text);
       let allOk = true;
       for (const ch of chunks) {
@@ -269,7 +273,7 @@
       success = allOk;
     }
 
-    // Jika cloud gagal (mis. sedang offline) dan ada suara nl-NL lokal di browser
+    // Jika sedang offline atau cloud gagal dan ada suara nl-NL/nl-BE lokal di browser
     if (!success && myToken === playToken && nlVoices.length > 0) {
       success = await playWithVoice(text, nlVoices[0], slow, pitch, myToken);
     }
@@ -283,6 +287,7 @@
 
   /* Preload ringan untuk kata yang sedang dibuka supaya klik 🔊 terasa instan */
   function preloadDutch(rawText) {
+    if (isOffline()) return;
     const text = cleanForDutchTTS(rawText);
     if (!text || text.length > 140 || prefs.engine !== 'cloud') return;
     const cacheKey = `N:${prefs.rate}:${text}`;
@@ -312,7 +317,7 @@
       const chosenVoice = prefs.engine !== 'cloud' ? nlVoices.find(v => v.name === prefs.engine) : null;
       let ok = false;
       if (chosenVoice) ok = await playWithVoice(w, chosenVoice, true, 1, myToken);
-      if (!ok && myToken === playToken) ok = await playChunkCloud(w, true, 0.88, myToken);
+      if (!ok && myToken === playToken && !isOffline()) ok = await playChunkCloud(w, true, 0.88, myToken);
       if (!ok && myToken === playToken && nlVoices.length) await playWithVoice(w, nlVoices[0], true, 1, myToken);
       if (myToken !== playToken) break;
       await new Promise(r => setTimeout(r, 280));
@@ -343,7 +348,7 @@
         const altVoice = speaker === 'B' && nlVoices.length > 1 ? nlVoices.find(v => v !== chosenVoice) || chosenVoice : chosenVoice;
         ok = await playWithVoice(cleaned, altVoice, false, speaker === 'A' ? 1.08 : 0.92, myToken);
       }
-      if (!ok && myToken === playToken) {
+      if (!ok && myToken === playToken && !isOffline()) {
         const chunks = splitChunks(cleaned);
         for (const ch of chunks) {
           if (myToken !== playToken) break;
@@ -546,6 +551,8 @@
     prefs,
     savePrefs,
     getVoices: () => { refreshVoices(); return nlVoices.slice(); },
+    hasOfflineVoice: () => { refreshVoices(); return nlVoices.length > 0; },
+    isOffline,
     onState: fn => stateListeners.push(fn),
     cleanForDutchTTS,
     speak: speakDutch,

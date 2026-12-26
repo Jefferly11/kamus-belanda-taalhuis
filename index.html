@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Taalhuis NL">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Taalhuis — Belajar Bahasa Belanda bersama Bram</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1745,6 +1746,32 @@ main {
 .back-home-btn { border: 0; background: none; color: var(--mute); font-weight: 800; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; cursor: pointer; }
 .back-home-btn:hover { color: var(--teal); }
 .bram-lobby { display: none !important; }
+
+/* Offline & App Update Strip */
+.offline-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; font-size: 0.85rem; line-height: 1.4; font-weight: 700;
+  background: var(--surface-2); color: var(--ink); border-bottom: 1px solid var(--line);
+}
+.offline-strip[hidden] { display: none !important; }
+.offline-strip.is-update { background: var(--tealbg); border-bottom-color: var(--line-strong); }
+.offline-strip-msg { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; }
+.offline-strip-ico { flex: none; width: 18px; height: 18px; color: var(--ink-2); }
+.offline-strip .btn.sm { min-height: 44px; padding: 0 14px; }
+
+/* Offline Storage Panel inside Settings Modal */
+.offline-card {
+  margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.offline-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.offline-card-title { font-weight: 800; font-size: 0.94rem; color: var(--ink); }
+.offline-card-stat { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
+.offline-card-desc { margin: 6px 0 0; font-size: 0.84rem; line-height: 1.45; color: var(--ink-2); }
+.offline-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.offline-card-actions .btn { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -1765,6 +1792,14 @@ main {
       <span id="themeIco">🌙</span>
     </button>
   </header>
+
+  <div class="offline-strip" id="offlineBar" role="status" aria-live="polite" hidden>
+    <div class="offline-strip-msg">
+      <svg class="offline-strip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+      <span id="offlineBarTxt">Mode Offline aktif. Kamus, belajar, kartu, dan ujian tetap berjalan tanpa internet.</span>
+    </div>
+    <button type="button" class="btn sm pri" id="offlineBarAct" hidden>Muat Ulang</button>
+  </div>
 
   <main>
     <!-- BERANDA (BandBuddy Clean Home with Interactive Bram!) -->
@@ -1797,7 +1832,7 @@ main {
           </svg>
           <div style="flex:1">
             <b style="font-family:var(--hd);font-size:1.12rem;display:block">Jalur Belajar Tanpa Nyawa</b>
-            <span style="font-size:0.84rem;color:var(--mute);display:block;margin:2px 0 8px">15.333 kata &amp; frasa Belanda siap dipelajari bertahap ala Duolingo.</span>
+            <span id="homeDictCount" style="font-size:0.84rem;color:var(--mute);display:block;margin:2px 0 8px">15.857 kata &amp; frasa Belanda siap dipelajari bertahap ala Duolingo.</span>
             <button type="button" class="btn sm mango" id="homeGoBelajar">Lanjut Belajar</button>
           </div>
         </div>
@@ -1988,6 +2023,17 @@ main {
       <input type="checkbox" id="vAuto">
       <span style="font-weight:600;color:var(--ink)">Putar suara otomatis saat membuka kata di Kamus</span>
     </label>
+    <div class="offline-card" id="offlineCard">
+      <div class="offline-card-head">
+        <span class="offline-card-title">Mode Offline Tanpa Kuota</span>
+        <span class="offline-card-stat" id="offlineStat">Memeriksa...</span>
+      </div>
+      <p class="offline-card-desc" id="offlineDesc">Menyimpan semua kamus, jalur belajar, kartu SRS, dan simulasi ujian di perangkat agar tetap bisa dibuka tanpa internet.</p>
+      <div class="offline-card-actions">
+        <button type="button" class="btn sm ghost" id="offlineSyncBtn">Simpan Data Offline</button>
+      </div>
+      <p class="offline-card-desc" id="iosInstallHint" hidden>Di iPhone/iPad: buka lewat Safari, ketuk tombol Bagikan lalu pilih "Tambah ke Layar Utama" agar bisa dibuka langsung tanpa internet.</p>
+    </div>
     <div class="row" style="margin-top:14px" id="pwaInstallRow" hidden>
       <button type="button" class="btn mango block" id="pwaInstallBtn">Pasang Aplikasi di Layar Utama HP</button>
     </div>
@@ -2045,6 +2091,8 @@ main {
 <script src="kata-44.js"></script>
 <script src="kata-45.js"></script>
 <script src="kata-46.js"></script>
+<script src="kata-47.js"></script>
+<script src="kata-48.js"></script>
 <script src="pelafalan.js"></script>
 <script>
 {
@@ -2105,7 +2153,11 @@ main {
       if (!ok && tts) {
         tts.speak(DA.cleanForDutchTTS(text), { language: 'nl', rate: slow ? 0.7 : 1 }).catch(() => {});
       } else if (!ok) {
-        toast('Gagal memuat audio Belanda. Pastikan koneksi internet aktif atau pasang suara Dutch (nl-NL) di sistem.');
+        if (!navigator.onLine) {
+          toast('Kamu sedang offline dan perangkat belum punya suara Belanda (nl-NL). Teks, fonetik, kamus, dan latihan tetap bisa dipakai. Untuk suara offline, unduh paket suara Nederlands di pengaturan TTS perangkat.');
+        } else {
+          toast('Gagal memuat audio Belanda. Pastikan koneksi internet aktif atau pasang suara Dutch (nl-NL) di sistem.');
+        }
       }
     });
   }
@@ -2114,7 +2166,7 @@ main {
   function populateVoiceModal() {
     const voices = DA.getVoices();
     const selEl = $('#vEngine');
-    selEl.innerHTML = `<option value="cloud">☁️ Suara Neural Belanda Cloud (Otomatis — Direkomendasikan)</option>` +
+    selEl.innerHTML = `<option value="cloud">☁️ Suara Neural Belanda Cloud (Otomatis, fallback lokal saat offline)</option>` +
       voices.map(v => `<option value="${esc(v.name)}">🔊 ${esc(v.name)} (${esc(v.lang)})</option>`).join('');
     selEl.value = voices.some(v => v.name === DA.prefs.engine) ? DA.prefs.engine : 'cloud';
     document.querySelectorAll('#vSpeeds button').forEach(b => {
@@ -2122,12 +2174,15 @@ main {
     });
     $('#vAuto').checked = !!DA.prefs.autoSpeak;
     $('#voiceLabel').textContent = DA.prefs.rate < 1 ? `NL ${DA.prefs.rate}×` : 'Suara NL';
+    if (window._refreshOfflineCard) window._refreshOfflineCard();
   }
   populateVoiceModal();
+  const closeVoiceModal = () => { $('#vModal').hidden = true; };
   $('#voiceBtn').addEventListener('click', () => { populateVoiceModal(); $('#vModal').hidden = false; });
-  $('#vClose').addEventListener('click', () => { $('#vModal').hidden = true; });
-  $('#vDone').addEventListener('click', () => { $('#vModal').hidden = true; });
-  $('#vModal').addEventListener('click', e => { if (e.target === $('#vModal')) $('#vModal').hidden = true; });
+  $('#vClose').addEventListener('click', closeVoiceModal);
+  $('#vDone').addEventListener('click', closeVoiceModal);
+  $('#vModal').addEventListener('click', e => { if (e.target === $('#vModal')) closeVoiceModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#vModal').hidden) closeVoiceModal(); });
   $('#vEngine').addEventListener('change', e => { DA.prefs.engine = e.target.value; DA.savePrefs(); populateVoiceModal(); });
   $('#vSpeeds').addEventListener('click', e => {
     const b = e.target.closest('[data-rate]');
@@ -2173,9 +2228,13 @@ main {
         onLive && onLive((fin + tmp).trim());
       };
       r.onerror = e => {
-        toast(e.error === 'not-allowed'
-          ? 'Akses mikrofon diblokir untuk file lokal. Jalankan lewat Live Server / localhost, atau ketik di kolom bawah.'
-          : 'Suara belum terdengar jelas, coba ucapkan sedikit lebih dekat ke mikrofon.');
+        if (e.error === 'not-allowed') {
+          toast('Akses mikrofon diblokir. Izinkan mikrofon di pengaturan browser, atau ketik jawaban di kolom bawah.');
+        } else if (e.error === 'network' || !navigator.onLine) {
+          toast('Pengenal suara mikrofon butuh koneksi internet. Kamu tetap bisa mengetik jawaban bahasa Belanda secara offline di kolom bawah.');
+        } else {
+          toast('Suara belum terdengar jelas, coba ucapkan sedikit lebih dekat ke mikrofon.');
+        }
       };
       r.onend = () => { setMic(false); if (buf && onHeard) onHeard(buf); };
       window._rec = r;
@@ -2841,8 +2900,125 @@ main {
     show: v => show(v)
   };
 
-  /* ---------- Dukungan Pasang Aplikasi di HP (PWA) ---------- */
+  /* ---------- Dukungan Offline Penuh & Pasang Aplikasi di HP (PWA) ---------- */
   let deferredPrompt = null;
+  let waitingWorker = null;
+  const offlineState = { cached: 0, total: 61, ready: false, syncing: false, error: '' };
+
+  function renderOfflineUI() {
+    const bar = $('#offlineBar');
+    const barTxt = $('#offlineBarTxt');
+    const barAct = $('#offlineBarAct');
+    const stat = $('#offlineStat');
+    const desc = $('#offlineDesc');
+    const syncBtn = $('#offlineSyncBtn');
+    const online = navigator.onLine !== false;
+
+    if (waitingWorker) {
+      bar.hidden = false;
+      bar.classList.add('is-update');
+      barTxt.textContent = 'Versi baru Taalhuis tersedia.';
+      barAct.hidden = false;
+      barAct.textContent = 'Muat Ulang';
+    } else if (!online) {
+      bar.hidden = false;
+      bar.classList.remove('is-update');
+      barAct.hidden = true;
+      barTxt.textContent = offlineState.ready
+        ? 'Mode Offline aktif. Kamus, belajar, kartu, dan ujian tetap berjalan tanpa internet.'
+        : 'Kamu sedang offline. Berkas yang sudah tersimpan tetap bisa dibuka.';
+    } else if (offlineState.syncing && offlineState.total > 0 && offlineState.cached < offlineState.total) {
+      bar.hidden = false;
+      bar.classList.remove('is-update');
+      barAct.hidden = true;
+      barTxt.textContent = `Menyimpan data offline (${offlineState.cached}/${offlineState.total} berkas)...`;
+    } else {
+      bar.hidden = true;
+      bar.classList.remove('is-update');
+      barAct.hidden = true;
+    }
+
+    if (stat && desc && syncBtn) {
+      const hasVoice = DA && DA.hasOfflineVoice ? DA.hasOfflineVoice() : false;
+      const voiceNote = hasVoice
+        ? ' Suara Belanda lokal tersedia untuk offline.'
+        : ' Untuk audio saat offline, pasang paket suara Nederlands (nl-NL) di pengaturan TTS perangkat.';
+      if (!location.protocol.startsWith('http') || !('serviceWorker' in navigator)) {
+        stat.textContent = 'Mode lokal';
+        desc.textContent = 'Aplikasi dibuka langsung dari berkas perangkat dan sudah bisa berjalan tanpa internet.';
+        syncBtn.hidden = true;
+      } else if (offlineState.syncing) {
+        stat.textContent = `Menyimpan ${offlineState.cached}/${offlineState.total}`;
+        desc.textContent = 'Sedang menyimpan kamus dan materi belajar ke penyimpanan perangkat...';
+        syncBtn.disabled = true;
+        syncBtn.textContent = 'Menyimpan...';
+      } else if (offlineState.error) {
+        stat.textContent = `${offlineState.cached}/${offlineState.total} berkas`;
+        desc.textContent = offlineState.error;
+        syncBtn.disabled = false;
+        syncBtn.textContent = 'Coba Simpan Lagi';
+      } else if (offlineState.ready) {
+        stat.textContent = `Siap (${offlineState.cached}/${offlineState.total} berkas)`;
+        desc.textContent = `Semua ${W.length.toLocaleString('id-ID')} kata, jalur belajar, kartu SRS, dan ujian tersimpan untuk dipakai tanpa kuota.${voiceNote}`;
+        syncBtn.disabled = false;
+        syncBtn.textContent = 'Periksa Ulang Data Offline';
+      } else {
+        stat.textContent = `${offlineState.cached}/${offlineState.total} berkas`;
+        desc.textContent = 'Tekan tombol di bawah saat ada internet agar seluruh kamus dan materi tersimpan penuh di perangkat.';
+        syncBtn.disabled = false;
+        syncBtn.textContent = 'Simpan Data Offline';
+      }
+    }
+
+    const iosHint = $('#iosInstallHint');
+    if (iosHint) {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      iosHint.hidden = !(isIOS && !isStandalone);
+    }
+  }
+
+  function requestOfflineStatus(ensure) {
+    if (!('serviceWorker' in navigator)) { renderOfflineUI(); return; }
+    navigator.serviceWorker.ready.then(reg => {
+      const target = navigator.serviceWorker.controller || reg.active || reg.waiting || reg.installing;
+      if (target) {
+        if (ensure) {
+          offlineState.syncing = true;
+          offlineState.error = '';
+          renderOfflineUI();
+        }
+        target.postMessage({ type: ensure ? 'ENSURE_OFFLINE_CACHE' : 'GET_OFFLINE_STATUS' });
+      }
+    }).catch(() => {});
+  }
+  window._refreshOfflineCard = () => requestOfflineStatus(false);
+
+  $('#offlineBarAct')?.addEventListener('click', () => {
+    if (waitingWorker) {
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      location.reload();
+    }
+  });
+  $('#offlineSyncBtn')?.addEventListener('click', () => {
+    if (!navigator.onLine) {
+      toast('Sambungkan internet sebentar dulu untuk memeriksa atau mengunduh berkas yang belum tersimpan.');
+      return;
+    }
+    requestOfflineStatus(true);
+  });
+
+  window.addEventListener('online', () => {
+    renderOfflineUI();
+    toast('Koneksi internet kembali aktif.');
+    requestOfflineStatus(false);
+  });
+  window.addEventListener('offline', () => {
+    renderOfflineUI();
+    toast('Mode Offline aktif. Kamus, belajar, kartu, dan ujian tetap bisa dipakai tanpa kuota.');
+  });
+
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredPrompt = e;
@@ -2856,11 +3032,61 @@ main {
     deferredPrompt = null;
     $('#pwaInstallRow').hidden = true;
   });
+
   if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+    navigator.serviceWorker.addEventListener('message', e => {
+      const msg = e.data || {};
+      if (msg.type === 'OFFLINE_PROGRESS') {
+        offlineState.cached = Number(msg.cached || 0);
+        offlineState.total = Number(msg.total || 61);
+        offlineState.ready = !!msg.ready;
+        offlineState.syncing = !msg.ready;
+        offlineState.error = '';
+        renderOfflineUI();
+      } else if (msg.type === 'OFFLINE_READY' || msg.type === 'OFFLINE_STATUS') {
+        offlineState.cached = Number(msg.cached || 0);
+        offlineState.total = Number(msg.total || 61);
+        offlineState.ready = !!msg.ready;
+        offlineState.syncing = false;
+        offlineState.error = msg.error || '';
+        renderOfflineUI();
+        if (msg.manualDone && offlineState.ready) {
+          toast(`Semua ${offlineState.total} berkas Taalhuis sudah tersimpan untuk mode offline.`);
+        }
+      }
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          waitingWorker = reg.waiting;
+          renderOfflineUI();
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              waitingWorker = nw;
+              renderOfflineUI();
+            }
+          });
+        });
+        requestOfflineStatus(false);
+      }).catch(() => {});
     });
   }
+  renderOfflineUI();
 
   /* ---------- Kemampuan Platform Opsional ---------- */
   if (window.claude && claude.use) {
@@ -2936,7 +3162,13 @@ main {
     syncHomeRing();
     window.addEventListener('kb:view', e => { if (e.detail === 'beranda') syncHomeRing(); });
 
-    // Kata Hari Ini (Real word from 15,333+ dictionary!)
+    // Update Home Dictionary Count dynamically from loaded vocabulary
+    if (K && K.W && K.W.length) {
+      const dc = document.getElementById('homeDictCount');
+      if (dc) dc.textContent = `${K.W.length.toLocaleString('id-ID')} kata & frasa Belanda siap dipelajari bertahap ala Duolingo.`;
+    }
+
+    // Kata Hari Ini (Real word from dictionary!)
     let wodItem = (K && K.W && K.W.length) ? K.W[Math.floor((Date.now() / 86400000) % K.W.length)] : null;
     function renderWod() {
       if (!wodItem) return;
