@@ -2064,19 +2064,22 @@ main {
     </label>
     <div class="offline-card" id="offlineTtsCard">
       <div class="offline-card-head">
-        <span class="offline-card-title">Suara Pelafalan Offline (Neural)</span>
+        <span class="offline-card-title">Suara Standar Belanda Offline (nl-NL)</span>
         <span class="offline-card-stat" id="offlineTtsStat">Memeriksa...</span>
       </div>
-      <p class="offline-card-desc" id="offlineTtsDesc">Unduh paket suara Belanda neural sekali saja agar seluruh 15.857 kata, dialog, dan ujian menyimak tetap bersuara meski tanpa internet.</p>
-      <label for="offlineTtsPack" style="display:block;margin-top:8px;font-size:0.8rem;font-weight:700;color:var(--ink-2)">Pilih Paket Suara Offline</label>
+      <p class="offline-card-desc" id="offlineTtsDesc">Semua pilihan suara di bawah memakai standar Belanda resmi (Algemeen Nederlands nl-NL, 22 kHz) sesuai ketentuan pelafalan ujian Inburgering A2 &amp; NT2 B1.</p>
+      <label for="offlineTtsPack" style="display:block;margin-top:8px;font-size:0.8rem;font-weight:700;color:var(--ink-2)">Pilih Penutur Standar Belanda (nl-NL)</label>
       <select id="offlineTtsPack">
-        <option value="nl_BE-nathalie-x_low">Nathalie (Belanda/Flemish, Hemat ~29 MB)</option>
-        <option value="nl_NL-pim-medium">Pim (Belanda Standar nl-NL, Jernih ~70 MB)</option>
+        <option value="nl_NL-pim-medium">Pim (Standar NL, Artikulasi Jelas Ujian ~70 MB)</option>
+        <option value="nl_NL-ronnie-medium">Ronnie (Standar NL, Percakapan Natural ~70 MB)</option>
+        <option value="nl_NL-alex-medium">Alex (Standar NL, Tempo Stabil Tes ~70 MB)</option>
+        <option value="nl_NL-mls-medium">MLS Belanda (52 Penutur Asli nl-NL, Dialog A/B ~83 MB)</option>
       </select>
       <div class="dl-bar" id="offlineTtsBar" hidden><div class="dl-fill" id="offlineTtsFill"></div></div>
       <div class="offline-card-actions">
-        <button type="button" class="btn sm pri" id="offlineTtsDlBtn">Unduh Suara Offline</button>
-        <button type="button" class="btn sm ghost" id="offlineTtsTestBtn" hidden>Uji Suara Offline</button>
+        <button type="button" class="btn sm pri" id="offlineTtsDlBtn">Unduh Suara nl-NL</button>
+        <button type="button" class="btn sm ghost" id="offlineTtsTestBtn" hidden>Uji Bunyi Khas NL</button>
+        <button type="button" class="btn sm ghost" id="offlineTtsExamBtn" hidden>Uji Soal Ujian</button>
         <button type="button" class="btn sm ghost" id="offlineTtsDelBtn" hidden>Hapus</button>
       </div>
     </div>
@@ -2248,23 +2251,23 @@ main {
 
     bar.hidden = true;
     if (hasNeural && appReady) {
-      const names = installedOfflineVoices.map(id => (OT && OT.VOICES[id] ? OT.VOICES[id].label.split(' ')[0] : id)).join(', ');
-      titleEl.textContent = 'Siap 100% Offline Tanpa Kuota';
-      subEl.textContent = `15.857 kata, pelajaran, ujian, dan suara Belanda (${names}) sudah tersimpan di perangkat.`;
+      const names = installedOfflineVoices.map(id => (OT && OT.VOICES[id] ? OT.VOICES[id].shortName : id)).join(', ');
+      titleEl.textContent = 'Siap 100% Offline Standar NL';
+      subEl.textContent = `15.857 kata, latihan, ujian A2/B1, dan suara standar Belanda (${names}) tersimpan di perangkat.`;
       actBtn.hidden = true;
     } else if (hasNeural) {
-      titleEl.textContent = 'Suara Belanda Offline Aktif';
-      subEl.textContent = 'Suara pelafalan sudah tersimpan. Menunggu penyimpanan berkas kamus selesai.';
+      titleEl.textContent = 'Suara Standar Belanda (nl-NL) Aktif';
+      subEl.textContent = 'Suara pelafalan standar Belanda sudah tersimpan. Menunggu penyimpanan berkas kamus selesai.';
       actBtn.hidden = true;
     } else if (!online) {
       titleEl.textContent = 'Mode Offline: Kamus Aktif, Suara Belum Terunduh';
-      subEl.textContent = 'Kamus, belajar, kartu, dan ujian tetap bisa dipakai. Sambungkan internet sebentar nanti agar suara Belanda otomatis tersimpan.';
+      subEl.textContent = 'Kamus, belajar, kartu, dan ujian tetap bisa dipakai. Sambungkan internet sebentar nanti agar suara standar Belanda (nl-NL) otomatis tersimpan.';
       actBtn.hidden = true;
     } else {
-      titleEl.textContent = 'Mode Offline (Kamus & Suara NL)';
-      subEl.textContent = 'Kamus sudah siap offline. Unduh suara Belanda (~29 MB) sekali agar pelafalan juga bersuara tanpa kuota.';
+      titleEl.textContent = 'Mode Offline (Kamus & Suara Standar NL)';
+      subEl.textContent = 'Kamus sudah siap offline. Unduh suara standar Belanda nl-NL (~70 MB) sekali agar pelafalan tes & kamus tetap bersuara tanpa kuota.';
       actBtn.hidden = false;
-      actBtn.textContent = 'Unduh Suara Offline';
+      actBtn.textContent = 'Unduh Suara nl-NL';
     }
   }
 
@@ -2277,17 +2280,19 @@ main {
     const fill = $('#offlineTtsFill');
     const dlBtn = $('#offlineTtsDlBtn');
     const testBtn = $('#offlineTtsTestBtn');
+    const examBtn = $('#offlineTtsExamBtn');
     const delBtn = $('#offlineTtsDelBtn');
 
-    offlineTtsProgress = { pct: 2, loadedMB: '0.0', totalMB: String(OT.VOICES[chosenId]?.sizeMB || 29), stage: 'Menyiapkan unduhan suara Belanda' };
+    offlineTtsProgress = { pct: 2, loadedMB: '0.0', totalMB: String(OT.VOICES[chosenId]?.sizeMB || 70), stage: 'Menyiapkan unduhan suara standar nl-NL' };
     if (bar && fill && stat && desc && dlBtn) {
       bar.hidden = false;
       fill.style.width = '2%';
       stat.textContent = 'Mengunduh 0%';
-      desc.textContent = 'Menyiapkan unduhan paket suara Belanda offline...';
+      desc.textContent = 'Menyiapkan unduhan paket suara standar Belanda (nl-NL)...';
       dlBtn.textContent = 'Batalkan Unduhan';
       dlBtn.disabled = false;
       if (testBtn) testBtn.hidden = true;
+      if (examBtn) examBtn.hidden = true;
       if (delBtn) delBtn.hidden = true;
     }
     renderHomeOfflineCard();
@@ -2323,6 +2328,7 @@ main {
     const bar = $('#offlineTtsBar');
     const dlBtn = $('#offlineTtsDlBtn');
     const testBtn = $('#offlineTtsTestBtn');
+    const examBtn = $('#offlineTtsExamBtn');
     const delBtn = $('#offlineTtsDelBtn');
     if (!stat || !desc || !dlBtn) return;
 
@@ -2337,7 +2343,9 @@ main {
     installedOfflineVoices = await OT.getInstalledVoices().catch(() => []);
     const activePref = OT.getActiveVoicePref();
     if (packSel && !OT.isDownloading()) {
-      packSel.value = installedOfflineVoices.includes(activePref) ? activePref : (packSel.value || OT.DEFAULT_VOICE);
+      if (!packSel.dataset.userPicked) {
+        packSel.value = installedOfflineVoices.includes(activePref) ? activePref : (packSel.value || OT.DEFAULT_VOICE);
+      }
     }
 
     if (OT.isDownloading()) {
@@ -2349,19 +2357,23 @@ main {
     const selectedPack = packSel ? packSel.value : OT.DEFAULT_VOICE;
     const isSelectedInstalled = installedOfflineVoices.includes(selectedPack);
     if (installedOfflineVoices.length > 0) {
-      const names = installedOfflineVoices.map(id => (OT.VOICES[id] ? OT.VOICES[id].label.split(' ')[0] : id)).join(', ');
-      stat.textContent = `Siap Offline (${names})`;
-      desc.textContent = 'Suara pelafalan Belanda neural sudah tersimpan di perangkat. Semua kata, dialog, dan ujian menyimak tetap bersuara meski tanpa kuota.';
-      dlBtn.textContent = isSelectedInstalled ? 'Paket Ini Sudah Tersimpan' : 'Unduh Paket Pilihan Ini';
+      const names = installedOfflineVoices.map(id => (OT.VOICES[id] ? OT.VOICES[id].shortName : id)).join(', ');
+      stat.textContent = `Siap (${names})`;
+      desc.textContent = isSelectedInstalled
+        ? 'Penutur standar Belanda (nl-NL, 22 kHz) ini sudah tersimpan dan aktif untuk kamus, dialog, serta simulasi ujian A2/B1 tanpa kuota. Kamu juga bisa menambah penutur nl-NL lain agar dialog memiliki 2 suara berbeda.'
+        : 'Suara standar nl-NL sudah aktif. Tekan tombol di bawah jika ingin menambahkan penutur nl-NL pilihan ini agar variasi latihan mendengar lebih kaya.';
+      dlBtn.textContent = isSelectedInstalled ? 'Penutur Ini Sudah Tersimpan' : 'Unduh Penutur nl-NL Ini';
       dlBtn.disabled = isSelectedInstalled;
       testBtn.hidden = false;
+      if (examBtn) examBtn.hidden = false;
       delBtn.hidden = false;
     } else {
       stat.textContent = 'Belum diunduh';
-      desc.textContent = 'Unduh paket suara Belanda neural sekali saja agar seluruh 15.857 kata, dialog, dan ujian menyimak tetap bersuara meski tanpa internet.';
+      desc.textContent = 'Semua pilihan suara di bawah memakai standar Belanda resmi (Algemeen Nederlands nl-NL, 22 kHz) sesuai ketentuan pelafalan ujian Inburgering A2 & NT2 B1.';
       dlBtn.disabled = false;
-      dlBtn.textContent = 'Unduh Suara Offline';
+      dlBtn.textContent = 'Unduh Suara nl-NL';
       testBtn.hidden = true;
+      if (examBtn) examBtn.hidden = true;
       delBtn.hidden = true;
     }
     populateVoiceSelectOnly();
@@ -2406,8 +2418,10 @@ main {
   $('#homeOffManageBtn')?.addEventListener('click', () => { populateVoiceModal(); $('#vModal').hidden = false; });
 
   $('#offlineTtsPack')?.addEventListener('change', () => {
-    if (OT && installedOfflineVoices.includes($('#offlineTtsPack').value)) {
-      OT.setActiveVoicePref($('#offlineTtsPack').value);
+    const sel = $('#offlineTtsPack');
+    if (sel) sel.dataset.userPicked = '1';
+    if (OT && sel && installedOfflineVoices.includes(sel.value)) {
+      OT.setActiveVoicePref(sel.value);
     }
     refreshOfflineTtsUI();
   });
@@ -2424,10 +2438,20 @@ main {
     const btn = $('#offlineTtsTestBtn');
     btn.disabled = true;
     btn.textContent = 'Memutar...';
-    const ok = await DA.speak('Goedemorgen! Welkom bij Taalhuis.', { forceOfflineNeural: true, voiceId });
+    const ok = await DA.speak('Goedemorgen! Acht mooie huizen, nieuwe schoenen en een grote keuken.', { forceOfflineNeural: true, voiceId });
     btn.disabled = false;
-    btn.textContent = 'Uji Suara Offline';
-    if (!ok) toast('Gagal memutar suara offline. Coba unduh ulang paket suara.');
+    btn.textContent = 'Uji Bunyi Khas NL';
+    if (!ok) toast('Gagal memutar suara offline. Coba unduh penutur nl-NL terlebih dahulu.');
+  });
+  $('#offlineTtsExamBtn')?.addEventListener('click', async () => {
+    const voiceId = $('#offlineTtsPack')?.value;
+    const btn = $('#offlineTtsExamBtn');
+    btn.disabled = true;
+    btn.textContent = 'Memutar...';
+    const ok = await DA.speak('Dames en heren, de intercity naar Utrecht Centraal vertrekt over vijf minuten van spoor acht.', { forceOfflineNeural: true, voiceId });
+    btn.disabled = false;
+    btn.textContent = 'Uji Soal Ujian';
+    if (!ok) toast('Gagal memutar contoh ujian. Coba unduh penutur nl-NL terlebih dahulu.');
   });
   $('#offlineTtsDelBtn')?.addEventListener('click', async () => {
     if (!OT) return;

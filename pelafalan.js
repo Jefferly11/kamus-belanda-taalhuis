@@ -5,10 +5,31 @@
 (function () {
   'use strict';
 
-  /* ---------- 1. Pembersih Teks Sebelum Dikirim ke TTS Belanda ---------- */
+  /* ---------- 1. Pembersih & Normalisasi Teks Standar Belanda (nl-NL) ---------- */
   function cleanForDutchTTS(raw) {
     if (!raw) return '';
     let s = String(raw).trim();
+    // Normalisasi singkatan & simbol resmi ujian bahasa Belanda (Inburgering A2 / NT2 B1)
+    s = s
+      .replace(/€\s*(\d+)[,.](\d{2})\b/g, '$1 euro $2')
+      .replace(/€\s*(\d+)\b/g, '$1 euro')
+      .replace(/\b(\d+)\s*°\s*C\b/gi, '$1 graden Celsius')
+      .replace(/\bkm\s*\/\s*u\b/gi, 'kilometer per uur')
+      .replace(/\ba\.u\.b\./gi, 'alstublieft')
+      .replace(/\bbijv\./gi, 'bijvoorbeeld')
+      .replace(/\bd\.w\.z\./gi, 'dat wil zeggen')
+      .replace(/\bm\.a\.w\./gi, 'met andere woorden')
+      .replace(/\bo\.a\./gi, 'onder andere')
+      .replace(/\bi\.p\.v\./gi, 'in plaats van')
+      .replace(/\bt\s*\/\s*m\b/gi, 'tot en met')
+      .replace(/\bca\./gi, 'circa')
+      .replace(/\bnr\./gi, 'nummer')
+      .replace(/\btel\./gi, 'telefoonnummer')
+      .replace(/\bNT2\b/g, 'N T twee')
+      .replace(/\bA1\b/g, 'A één')
+      .replace(/\bA2\b/g, 'A twee')
+      .replace(/\bB1\b/g, 'B één')
+      .replace(/\bB2\b/g, 'B twee');
     // Ganti garis miring alternatif (mis. "jij / je", "heer/mevrouw") menjadi jeda alami atau "of"
     s = s.replace(/\bheer\s*\/\s*mevrouw\b/gi, 'heer of mevrouw');
     s = s.replace(/\s+\/\s+/g, ', ');
@@ -290,18 +311,19 @@
     }
   }
 
-  async function playWithOfflineNeural(text, slow, rateOverride, voiceId, token) {
+  async function playWithOfflineNeural(text, slow, rateOverride, voiceId, token, speakerId) {
     const OT = typeof window !== 'undefined' ? window.OfflineDutchTTS : null;
     if (!OT || token !== playToken) return false;
     try {
       const rate = rateOverride || prefs.rate || 1.0;
+      const sp = Number.isInteger(speakerId) ? speakerId : 0;
       if (OT.synthesizeToBuffer) {
-        const wavBuf = await OT.synthesizeToBuffer(text, { slow: !!slow, rate, voiceId });
+        const wavBuf = await OT.synthesizeToBuffer(text, { slow: !!slow, rate, voiceId, speakerId: sp });
         if (!wavBuf || token !== playToken) return false;
         const playedWebAudio = await playWavBufferViaWebAudio(wavBuf, token);
         if (playedWebAudio || token !== playToken) return playedWebAudio;
       }
-      const wavUrl = await OT.synthesizeToUrl(text, { slow: !!slow, rate, voiceId });
+      const wavUrl = await OT.synthesizeToUrl(text, { slow: !!slow, rate, voiceId, speakerId: sp });
       if (!wavUrl || token !== playToken) return false;
       return await playSingleUrl(wavUrl, 1.0, token);
     } catch (e) {
@@ -424,9 +446,21 @@
       const isPiperPref = typeof prefs.engine === 'string' && prefs.engine.startsWith('piper:');
       const chosenVoice = (!isPiperPref && prefs.engine !== 'cloud') ? nlVoices.find(v => v.name === prefs.engine) : null;
       let ok = false;
+      const pickDialogOfflineVoice = async (prefId, spk) => {
+        const OT = window.OfflineDutchTTS;
+        if (!OT) return { voiceId: prefId, speakerId: spk === 'B' ? 1 : 0 };
+        const installed = await OT.getInstalledVoices().catch(() => []);
+        const primary = (prefId && installed.includes(prefId)) ? prefId : await OT.pickBestInstalledVoice(prefId);
+        if (spk === 'B' && installed.length > 1) {
+          const alt = installed.find(id => id !== primary) || primary;
+          return { voiceId: alt, speakerId: 1 };
+        }
+        return { voiceId: primary, speakerId: spk === 'B' ? 1 : 0 };
+      };
       if (isPiperPref) {
         const rate = speaker === 'A' ? Math.min(1.06, prefs.rate * 1.02) : Math.max(0.84, prefs.rate * 0.94);
-        ok = await playWithOfflineNeural(cleaned, false, rate, prefs.engine.slice(6), myToken);
+        const pick = await pickDialogOfflineVoice(prefs.engine.slice(6), speaker);
+        ok = await playWithOfflineNeural(cleaned, false, rate, pick.voiceId, myToken, pick.speakerId);
       } else if (chosenVoice) {
         // Jika ada ≥2 suara Belanda, bedakan suara A & B
         const altVoice = speaker === 'B' && nlVoices.length > 1 ? nlVoices.find(v => v !== chosenVoice) || chosenVoice : chosenVoice;
@@ -442,7 +476,8 @@
       }
       if (!ok && !isPiperPref && myToken === playToken) {
         const rate = speaker === 'A' ? Math.min(1.06, prefs.rate * 1.02) : Math.max(0.84, prefs.rate * 0.94);
-        ok = await playWithOfflineNeural(cleaned, false, rate, null, myToken);
+        const pick = await pickDialogOfflineVoice(null, speaker);
+        ok = await playWithOfflineNeural(cleaned, false, rate, pick.voiceId, myToken, pick.speakerId);
       }
       if (!ok && myToken === playToken && nlVoices.length) {
         await playWithVoice(cleaned, nlVoices[0], false, speaker === 'A' ? 1.1 : 0.9, myToken);

@@ -1,7 +1,7 @@
 // ============================================================
-//  OFFLINE-TTS.JS - Mesin Suara Neural Bahasa Belanda Offline
-//  Berbasis Piper VITS (ONNX Runtime Web + eSpeak-NG WASM)
-//  Seluruh runtime & model disimpan di Cache Storage perangkat.
+//  OFFLINE-TTS.JS - Mesin Suara Neural Standar Belanda (nl-NL)
+//  Algemeen Nederlands untuk Kamus, Latihan, & Ujian Inburgering/NT2
+//  Berbasis Piper VITS (ONNX Runtime Web + eSpeak-NG nl WASM)
 // ============================================================
 (function () {
   'use strict';
@@ -17,48 +17,74 @@
     ortWasm: 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/ort-wasm.wasm'
   };
 
+  // Seluruh model di bawah ini adalah standar Belanda resmi (nl-NL, 22.05 kHz medium)
   const VOICES = {
-    'nl_BE-nathalie-x_low': {
-      id: 'nl_BE-nathalie-x_low',
-      label: 'Nathalie (Belanda/Flemish, Hemat)',
-      lang: 'nl-BE',
-      sizeMB: 29,
-      onnx: 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/nl/nl_BE/nathalie/x_low/nl_BE-nathalie-x_low.onnx',
-      json: 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/nl/nl_BE/nathalie/x_low/nl_BE-nathalie-x_low.onnx.json'
-    },
     'nl_NL-pim-medium': {
       id: 'nl_NL-pim-medium',
-      label: 'Pim (Belanda Standar nl-NL, Jernih)',
+      shortName: 'Pim (nl-NL)',
+      label: 'Pim (Standar NL, Artikulasi Jelas Ujian)',
       lang: 'nl-NL',
       sizeMB: 70,
+      multiSpeaker: false,
       onnx: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx',
       json: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx.json'
+    },
+    'nl_NL-ronnie-medium': {
+      id: 'nl_NL-ronnie-medium',
+      shortName: 'Ronnie (nl-NL)',
+      label: 'Ronnie (Standar NL, Percakapan Natural)',
+      lang: 'nl-NL',
+      sizeMB: 70,
+      multiSpeaker: false,
+      onnx: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx',
+      json: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx.json'
+    },
+    'nl_NL-alex-medium': {
+      id: 'nl_NL-alex-medium',
+      shortName: 'Alex (nl-NL)',
+      label: 'Alex (Standar NL, Tempo Stabil Tes)',
+      lang: 'nl-NL',
+      sizeMB: 70,
+      multiSpeaker: false,
+      onnx: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx',
+      json: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx.json'
+    },
+    'nl_NL-mls-medium': {
+      id: 'nl_NL-mls-medium',
+      shortName: 'MLS Multi-NL',
+      label: 'MLS Belanda (52 Penutur Asli nl-NL, Dialog A/B)',
+      lang: 'nl-NL',
+      sizeMB: 83,
+      multiSpeaker: true,
+      onnx: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/mls/medium/nl_NL-mls-medium.onnx',
+      json: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/mls/medium/nl_NL-mls-medium.onnx.json'
     }
   };
 
-  const DEFAULT_VOICE = 'nl_BE-nathalie-x_low';
+  const DEFAULT_VOICE = 'nl_NL-pim-medium';
+  const OPTOUT_KEY = 'kb_offline_tts_optout';
 
   let runtimeReadyPromise = null;
   let blobUrls = null;
-  const sessionCache = new Map(); // voiceId -> Promise<{ session, config }>
-  const wavBufCache = new Map();  // key -> ArrayBuffer (LRU up to 120 items)
-  const wavCache = new Map();     // key -> objectURL (LRU up to 120 items)
-  let activeDownload = null;      // { voiceId, abortController }
+  const sessionCache = new Map();
+  const wavBufCache = new Map();
+  const wavCache = new Map();
+  let activeDownload = null;
   let synthQueue = Promise.resolve();
-  const OPTOUT_KEY = 'kb_offline_tts_optout';
+
+  function supported() {
+    return typeof caches !== 'undefined' && typeof WebAssembly !== 'undefined' && typeof BigInt64Array !== 'undefined';
+  }
 
   function getOptOut() {
     try { return localStorage.getItem(OPTOUT_KEY) === '1'; } catch (e) { return false; }
   }
+
   function setOptOut(v) {
     try {
       if (v) localStorage.setItem(OPTOUT_KEY, '1');
       else localStorage.removeItem(OPTOUT_KEY);
     } catch (e) {}
-  }
-
-  function supported() {
-    return typeof caches !== 'undefined' && typeof WebAssembly !== 'undefined' && typeof BigInt64Array !== 'undefined';
   }
 
   function getVoicesList() {
@@ -78,11 +104,21 @@
     try { localStorage.setItem('kb_offline_voice', voiceId); } catch (e) {}
   }
 
+  async function cleanupLegacyNonNlVoices(cache) {
+    try {
+      const keys = await cache.keys();
+      for (const req of keys) {
+        if (req.url.includes('/nl_BE/')) {
+          await cache.delete(req);
+        }
+      }
+    } catch (e) {}
+  }
+
   async function isRuntimeCached() {
     if (!supported()) return false;
     const cache = await caches.open(TTS_CACHE);
-    const urls = Object.values(RUNTIME_FILES);
-    for (const u of urls) {
+    for (const u of Object.values(RUNTIME_FILES)) {
       if (!(await cache.match(u))) return false;
     }
     return true;
@@ -91,6 +127,7 @@
   async function getInstalledVoices() {
     if (!supported()) return [];
     const cache = await caches.open(TTS_CACHE);
+    await cleanupLegacyNonNlVoices(cache);
     const hasRuntime = await isRuntimeCached();
     if (!hasRuntime) return [];
     const installed = [];
@@ -151,7 +188,7 @@
   async function downloadVoice(voiceId, onProgress) {
     const voice = VOICES[voiceId] || VOICES[DEFAULT_VOICE];
     if (!supported()) throw new Error('Browser ini tidak mendukung penyimpanan suara offline (WebAssembly/Cache API).');
-    if (navigator.onLine === false) throw new Error('Sambungkan internet sebentar untuk mengunduh paket suara offline.');
+    if (navigator.onLine === false) throw new Error('Sambungkan internet sebentar untuk mengunduh paket suara Belanda offline.');
     if (activeDownload) throw new Error('Unduhan suara sedang berjalan.');
 
     const controller = new AbortController();
@@ -159,17 +196,19 @@
 
     try {
       const cache = await caches.open(TTS_CACHE);
+      await cleanupLegacyNonNlVoices(cache);
+
       const runtimeEntries = [
-        { label: 'Mesin fonetik Belanda', url: RUNTIME_FILES.piperJs, est: 25000 },
+        { label: 'Mesin fonetik Belanda (nl)', url: RUNTIME_FILES.piperJs, est: 25000 },
         { label: 'Mesin fonetik WASM', url: RUNTIME_FILES.piperWasm, est: 180000 },
-        { label: 'Kamus fonetik eSpeak', url: RUNTIME_FILES.piperData, est: 6970000 },
+        { label: 'Kamus fonetik standar NL', url: RUNTIME_FILES.piperData, est: 6970000 },
         { label: 'Mesin neural ONNX', url: RUNTIME_FILES.ortJs, est: 105000 },
         { label: 'Runtime WASM SIMD', url: RUNTIME_FILES.ortWasmSimd, est: 1780000 },
         { label: 'Runtime WASM standar', url: RUNTIME_FILES.ortWasm, est: 1700000 }
       ];
       const modelEntries = [
-        { label: 'Konfigurasi suara', url: voice.json, est: 6000 },
-        { label: `Model suara ${voice.label}`, url: voice.onnx, est: voice.sizeMB * 1024 * 1024 - 10760000 }
+        { label: 'Konfigurasi suara nl-NL', url: voice.json, est: 8000 },
+        { label: `Model ${voice.shortName}`, url: voice.onnx, est: Math.max(10000000, voice.sizeMB * 1024 * 1024 - 10760000) }
       ];
       const all = [...runtimeEntries, ...modelEntries];
       const grandEst = all.reduce((a, x) => a + Math.max(1000, x.est), 0);
@@ -379,18 +418,18 @@
     const header = 44;
     const buf = new ArrayBuffer(len * numChannels * 2 + header);
     const v = new DataView(buf);
-    v.setUint32(0, 0x46464952, true); // RIFF
+    v.setUint32(0, 0x46464952, true);
     v.setUint32(4, buf.byteLength - 8, true);
-    v.setUint32(8, 0x45564157, true); // WAVE
-    v.setUint32(12, 0x20746d66, true); // fmt
+    v.setUint32(8, 0x45564157, true);
+    v.setUint32(12, 0x20746d66, true);
     v.setUint32(16, 16, true);
-    v.setUint16(20, 1, true); // PCM
+    v.setUint16(20, 1, true);
     v.setUint16(22, numChannels, true);
     v.setUint32(24, sampleRate, true);
     v.setUint32(28, sampleRate * numChannels * 2, true);
     v.setUint16(32, numChannels * 2, true);
     v.setUint16(34, 16, true);
-    v.setUint32(36, 0x61746164, true); // data
+    v.setUint32(36, 0x61746164, true);
     v.setUint32(40, len * 2, true);
     let offset = header;
     for (let i = 0; i < len; i++) {
@@ -411,7 +450,8 @@
 
       const slow = !!opts.slow;
       const rate = Number(opts.rate || 1.0);
-      const cacheKey = `${voiceId}|${slow ? 'S' : 'N'}|${rate.toFixed(2)}|${clean}`;
+      const speakerId = Number.isInteger(opts.speakerId) ? opts.speakerId : 0;
+      const cacheKey = `${voiceId}|sp${speakerId}|${slow ? 'S' : 'N'}|${rate.toFixed(2)}|${clean}`;
       if (wavBufCache.has(cacheKey)) return wavBufCache.get(cacheKey);
 
       const { session, config } = await getSession(voiceId);
@@ -422,20 +462,22 @@
       const inputIds = BigInt64Array.from(phonemeIds, x => BigInt(x));
       const baseLengthScale = Number(config.inference?.length_scale || 1.0);
       const lengthScale = slow
-        ? baseLengthScale * 1.38
+        ? baseLengthScale * 1.36
         : baseLengthScale / Math.max(0.65, Math.min(1.25, rate));
 
       const feeds = {
         input: new ort.Tensor('int64', inputIds, [1, inputIds.length]),
         input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(inputIds.length)]), [1]),
         scales: new ort.Tensor('float32', new Float32Array([
-          Number(config.inference?.noise_scale ?? 0.667),
+          Number(config.inference?.noise_scale ?? 0.5),
           lengthScale,
-          Number(config.inference?.noise_w ?? 0.8)
+          Number(config.inference?.noise_w ?? 0.333)
         ]), [3])
       };
       if (config.speaker_id_map && Object.keys(config.speaker_id_map).length > 0) {
-        feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+        const speakerVals = Object.values(config.speaker_id_map);
+        const sidVal = speakerVals[speakerId % speakerVals.length] ?? 0;
+        feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(sidVal)]), [1]);
       }
 
       const out = await session.run(feeds);
@@ -463,9 +505,10 @@
     if (!voiceId) return null;
     const slow = !!opts.slow;
     const rate = Number(opts.rate || 1.0);
-    const cacheKey = `${voiceId}|${slow ? 'S' : 'N'}|${rate.toFixed(2)}|${clean}`;
+    const speakerId = Number.isInteger(opts.speakerId) ? opts.speakerId : 0;
+    const cacheKey = `${voiceId}|sp${speakerId}|${slow ? 'S' : 'N'}|${rate.toFixed(2)}|${clean}`;
     if (wavCache.has(cacheKey)) return wavCache.get(cacheKey);
-    const wavBuf = await synthesizeToBuffer(clean, { ...opts, voiceId });
+    const wavBuf = await synthesizeToBuffer(clean, { ...opts, voiceId, speakerId });
     if (!wavBuf) return null;
     const url = URL.createObjectURL(new Blob([wavBuf], { type: 'audio/wav' }));
     if (wavCache.size >= 120) {

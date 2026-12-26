@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taalhuis-nl-v16';
+const CACHE_NAME = 'taalhuis-nl-v17';
 const FONT_CACHE = 'taalhuis-fonts-v1';
 const TTS_CACHE = 'taalhuis-tts-v1';
 
