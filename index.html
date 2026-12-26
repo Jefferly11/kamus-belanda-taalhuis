@@ -1772,6 +1772,20 @@ main {
 .offline-card-desc { margin: 6px 0 0; font-size: 0.84rem; line-height: 1.45; color: var(--ink-2); }
 .offline-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .offline-card-actions .btn { min-height: 44px; }
+.offline-card select {
+  width: 100%; min-height: 44px; margin-top: 8px; padding: 0 12px;
+  border-radius: 12px; border: 1.5px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font-weight: 700;
+}
+.dl-bar {
+  width: 100%; height: 8px; border-radius: 99px; margin-top: 10px;
+  background: var(--surface-3); overflow: hidden;
+}
+.dl-bar[hidden] { display: none !important; }
+.dl-fill {
+  height: 100%; width: 0%; background: var(--teal);
+  transition: width .2s ease;
+}
 </style>
 </head>
 <body>
@@ -2023,6 +2037,24 @@ main {
       <input type="checkbox" id="vAuto">
       <span style="font-weight:600;color:var(--ink)">Putar suara otomatis saat membuka kata di Kamus</span>
     </label>
+    <div class="offline-card" id="offlineTtsCard">
+      <div class="offline-card-head">
+        <span class="offline-card-title">Suara Pelafalan Offline (Neural)</span>
+        <span class="offline-card-stat" id="offlineTtsStat">Memeriksa...</span>
+      </div>
+      <p class="offline-card-desc" id="offlineTtsDesc">Unduh paket suara Belanda neural sekali saja agar seluruh 15.857 kata, dialog, dan ujian menyimak tetap bersuara meski tanpa internet.</p>
+      <label for="offlineTtsPack" style="display:block;margin-top:8px;font-size:0.8rem;font-weight:700;color:var(--ink-2)">Pilih Paket Suara Offline</label>
+      <select id="offlineTtsPack">
+        <option value="nl_BE-nathalie-x_low">Nathalie (Belanda/Flemish, Hemat ~29 MB)</option>
+        <option value="nl_NL-pim-medium">Pim (Belanda Standar nl-NL, Jernih ~70 MB)</option>
+      </select>
+      <div class="dl-bar" id="offlineTtsBar" hidden><div class="dl-fill" id="offlineTtsFill"></div></div>
+      <div class="offline-card-actions">
+        <button type="button" class="btn sm pri" id="offlineTtsDlBtn">Unduh Suara Offline</button>
+        <button type="button" class="btn sm ghost" id="offlineTtsTestBtn" hidden>Uji Suara Offline</button>
+        <button type="button" class="btn sm ghost" id="offlineTtsDelBtn" hidden>Hapus</button>
+      </div>
+    </div>
     <div class="offline-card" id="offlineCard">
       <div class="offline-card-head">
         <span class="offline-card-title">Mode Offline Tanpa Kuota</span>
@@ -2093,6 +2125,7 @@ main {
 <script src="kata-46.js"></script>
 <script src="kata-47.js"></script>
 <script src="kata-48.js"></script>
+<script src="offline-tts.js"></script>
 <script src="pelafalan.js"></script>
 <script>
 {
@@ -2154,29 +2187,162 @@ main {
         tts.speak(DA.cleanForDutchTTS(text), { language: 'nl', rate: slow ? 0.7 : 1 }).catch(() => {});
       } else if (!ok) {
         if (!navigator.onLine) {
-          toast('Kamu sedang offline dan perangkat belum punya suara Belanda (nl-NL). Teks, fonetik, kamus, dan latihan tetap bisa dipakai. Untuk suara offline, unduh paket suara Nederlands di pengaturan TTS perangkat.');
+          toast('Kamu sedang offline dan paket suara Belanda offline belum diunduh. Buka menu Suara NL saat ada internet lalu tekan Unduh Suara Offline.');
         } else {
-          toast('Gagal memuat audio Belanda. Pastikan koneksi internet aktif atau pasang suara Dutch (nl-NL) di sistem.');
+          toast('Gagal memuat audio Belanda. Pastikan koneksi internet aktif atau unduh Suara Pelafalan Offline di menu Suara NL.');
         }
       }
     });
   }
 
   /* Modal Pengaturan Suara */
-  function populateVoiceModal() {
+  const OT = window.OfflineDutchTTS;
+  let installedOfflineVoices = [];
+  async function refreshOfflineTtsUI() {
+    const stat = $('#offlineTtsStat');
+    const desc = $('#offlineTtsDesc');
+    const packSel = $('#offlineTtsPack');
+    const bar = $('#offlineTtsBar');
+    const dlBtn = $('#offlineTtsDlBtn');
+    const testBtn = $('#offlineTtsTestBtn');
+    const delBtn = $('#offlineTtsDelBtn');
+    if (!stat || !desc || !dlBtn) return;
+
+    if (!OT || !OT.supported()) {
+      stat.textContent = 'Tidak didukung';
+      desc.textContent = 'Browser ini belum mendukung WebAssembly / Cache Storage untuk suara offline.';
+      dlBtn.hidden = true;
+      return;
+    }
+
+    installedOfflineVoices = await OT.getInstalledVoices().catch(() => []);
+    const activePref = OT.getActiveVoicePref();
+    if (packSel && !OT.isDownloading()) {
+      packSel.value = installedOfflineVoices.includes(activePref) ? activePref : (packSel.value || OT.DEFAULT_VOICE);
+    }
+
+    if (OT.isDownloading()) return;
+    bar.hidden = true;
+
+    const selectedPack = packSel ? packSel.value : OT.DEFAULT_VOICE;
+    const isSelectedInstalled = installedOfflineVoices.includes(selectedPack);
+    if (installedOfflineVoices.length > 0) {
+      const names = installedOfflineVoices.map(id => (OT.VOICES[id] ? OT.VOICES[id].label.split(' ')[0] : id)).join(', ');
+      stat.textContent = `Siap Offline (${names})`;
+      desc.textContent = 'Suara pelafalan Belanda neural sudah tersimpan di perangkat. Semua kata, dialog, dan ujian menyimak tetap bersuara meski tanpa kuota.';
+      dlBtn.disabled = false;
+      dlBtn.textContent = isSelectedInstalled ? 'Paket Ini Sudah Tersimpan' : 'Unduh Paket Pilihan Ini';
+      dlBtn.disabled = isSelectedInstalled;
+      testBtn.hidden = false;
+      delBtn.hidden = false;
+    } else {
+      stat.textContent = 'Belum diunduh';
+      desc.textContent = 'Unduh paket suara Belanda neural sekali saja agar seluruh 15.857 kata, dialog, dan ujian menyimak tetap bersuara meski tanpa internet.';
+      dlBtn.disabled = false;
+      dlBtn.textContent = 'Unduh Suara Offline';
+      testBtn.hidden = true;
+      delBtn.hidden = true;
+    }
+    populateVoiceSelectOnly();
+    renderOfflineUI();
+  }
+
+  function populateVoiceSelectOnly() {
     const voices = DA.getVoices();
     const selEl = $('#vEngine');
-    selEl.innerHTML = `<option value="cloud">☁️ Suara Neural Belanda Cloud (Otomatis, fallback lokal saat offline)</option>` +
+    if (!selEl) return;
+    const piperOpts = installedOfflineVoices.map(id => {
+      const info = OT && OT.VOICES[id];
+      const lbl = info ? info.label : id;
+      return `<option value="piper:${esc(id)}">⚡ Neural Offline: ${esc(lbl)} (0 Kuota)</option>`;
+    }).join('');
+    const cloudLabel = installedOfflineVoices.length > 0
+      ? '☁️ Suara Cloud Belanda (Otomatis beralih ke Neural Offline saat tanpa internet)'
+      : '☁️ Suara Neural Belanda Cloud (Otomatis, fallback lokal saat offline)';
+    selEl.innerHTML = `<option value="cloud">${cloudLabel}</option>` +
+      piperOpts +
       voices.map(v => `<option value="${esc(v.name)}">🔊 ${esc(v.name)} (${esc(v.lang)})</option>`).join('');
-    selEl.value = voices.some(v => v.name === DA.prefs.engine) ? DA.prefs.engine : 'cloud';
+    const valid = DA.prefs.engine === 'cloud'
+      || (DA.prefs.engine.startsWith('piper:') && installedOfflineVoices.includes(DA.prefs.engine.slice(6)))
+      || voices.some(v => v.name === DA.prefs.engine);
+    selEl.value = valid ? DA.prefs.engine : 'cloud';
+  }
+
+  function populateVoiceModal() {
+    populateVoiceSelectOnly();
     document.querySelectorAll('#vSpeeds button').forEach(b => {
       b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === Number(DA.prefs.rate)));
     });
     $('#vAuto').checked = !!DA.prefs.autoSpeak;
     $('#voiceLabel').textContent = DA.prefs.rate < 1 ? `NL ${DA.prefs.rate}×` : 'Suara NL';
     if (window._refreshOfflineCard) window._refreshOfflineCard();
+    refreshOfflineTtsUI();
   }
   populateVoiceModal();
+
+  $('#offlineTtsPack')?.addEventListener('change', () => {
+    if (OT && installedOfflineVoices.includes($('#offlineTtsPack').value)) {
+      OT.setActiveVoicePref($('#offlineTtsPack').value);
+    }
+    refreshOfflineTtsUI();
+  });
+  $('#offlineTtsDlBtn')?.addEventListener('click', async () => {
+    if (!OT) return;
+    if (OT.isDownloading()) {
+      OT.cancelDownload();
+      return;
+    }
+    const voiceId = $('#offlineTtsPack')?.value || OT.DEFAULT_VOICE;
+    const stat = $('#offlineTtsStat');
+    const desc = $('#offlineTtsDesc');
+    const bar = $('#offlineTtsBar');
+    const fill = $('#offlineTtsFill');
+    const dlBtn = $('#offlineTtsDlBtn');
+    const testBtn = $('#offlineTtsTestBtn');
+    const delBtn = $('#offlineTtsDelBtn');
+
+    bar.hidden = false;
+    fill.style.width = '2%';
+    stat.textContent = 'Mengunduh 0%';
+    desc.textContent = 'Menyiapkan unduhan paket suara Belanda offline...';
+    dlBtn.textContent = 'Batalkan Unduhan';
+    dlBtn.disabled = false;
+    testBtn.hidden = true;
+    delBtn.hidden = true;
+
+    try {
+      await OT.downloadVoice(voiceId, p => {
+        fill.style.width = `${p.pct}%`;
+        stat.textContent = `Mengunduh ${p.pct}%`;
+        desc.textContent = `${p.stage} (${p.loadedMB} / ${p.totalMB} MB)...`;
+      });
+      toast('Suara pelafalan Belanda offline berhasil disimpan! Sekarang tetap bersuara walau tanpa kuota.');
+    } catch (err) {
+      toast(err && err.message ? err.message : 'Gagal mengunduh suara offline.');
+    } finally {
+      await refreshOfflineTtsUI();
+    }
+  });
+  $('#offlineTtsTestBtn')?.addEventListener('click', async () => {
+    const voiceId = $('#offlineTtsPack')?.value;
+    const btn = $('#offlineTtsTestBtn');
+    btn.disabled = true;
+    btn.textContent = 'Memutar...';
+    const ok = await DA.speak('Goedemorgen! Welkom bij Taalhuis.', { forceOfflineNeural: true, voiceId });
+    btn.disabled = false;
+    btn.textContent = 'Uji Suara Offline';
+    if (!ok) toast('Gagal memutar suara offline. Coba unduh ulang paket suara.');
+  });
+  $('#offlineTtsDelBtn')?.addEventListener('click', async () => {
+    if (!OT) return;
+    await OT.removeAllVoices();
+    if (DA.prefs.engine.startsWith('piper:')) {
+      DA.prefs.engine = 'cloud';
+      DA.savePrefs();
+    }
+    toast('Paket suara offline telah dihapus dari perangkat.');
+    await refreshOfflineTtsUI();
+  });
   const closeVoiceModal = () => { $('#vModal').hidden = true; };
   $('#voiceBtn').addEventListener('click', () => { populateVoiceModal(); $('#vModal').hidden = false; });
   $('#vClose').addEventListener('click', closeVoiceModal);
@@ -2903,7 +3069,7 @@ main {
   /* ---------- Dukungan Offline Penuh & Pasang Aplikasi di HP (PWA) ---------- */
   let deferredPrompt = null;
   let waitingWorker = null;
-  const offlineState = { cached: 0, total: 61, ready: false, syncing: false, error: '' };
+  const offlineState = { cached: 0, total: 62, ready: false, syncing: false, error: '' };
 
   function renderOfflineUI() {
     const bar = $('#offlineBar');
@@ -2925,7 +3091,9 @@ main {
       bar.classList.remove('is-update');
       barAct.hidden = true;
       barTxt.textContent = offlineState.ready
-        ? 'Mode Offline aktif. Kamus, belajar, kartu, dan ujian tetap berjalan tanpa internet.'
+        ? (installedOfflineVoices.length > 0
+          ? 'Mode Offline aktif. Kamus, belajar, kartu, ujian, dan suara Belanda neural berjalan tanpa internet.'
+          : 'Mode Offline aktif. Kamus, belajar, kartu, dan ujian tetap berjalan tanpa internet.')
         : 'Kamu sedang offline. Berkas yang sudah tersimpan tetap bisa dibuka.';
     } else if (offlineState.syncing && offlineState.total > 0 && offlineState.cached < offlineState.total) {
       bar.hidden = false;
@@ -2939,10 +3107,13 @@ main {
     }
 
     if (stat && desc && syncBtn) {
-      const hasVoice = DA && DA.hasOfflineVoice ? DA.hasOfflineVoice() : false;
-      const voiceNote = hasVoice
-        ? ' Suara Belanda lokal tersedia untuk offline.'
-        : ' Untuk audio saat offline, pasang paket suara Nederlands (nl-NL) di pengaturan TTS perangkat.';
+      const hasNeural = installedOfflineVoices.length > 0;
+      const hasVoice = hasNeural || (DA && DA.hasOfflineVoice ? DA.hasOfflineVoice() : false);
+      const voiceNote = hasNeural
+        ? ' Suara Belanda neural offline sudah aktif.'
+        : (hasVoice
+          ? ' Suara Belanda lokal perangkat tersedia untuk offline.'
+          : ' Unduh paket Suara Pelafalan Offline di atas agar audio tetap bersuara tanpa kuota.');
       if (!location.protocol.startsWith('http') || !('serviceWorker' in navigator)) {
         stat.textContent = 'Mode lokal';
         desc.textContent = 'Aplikasi dibuka langsung dari berkas perangkat dan sudah bisa berjalan tanpa internet.';

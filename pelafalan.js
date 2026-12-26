@@ -158,7 +158,8 @@
   function playSingleUrl(url, playbackRate, token) {
     return new Promise((resolve, reject) => {
       if (token !== playToken) return resolve(false);
-      if (isOffline()) return reject(new Error('offline'));
+      const isLocalBlob = typeof url === 'string' && (url.startsWith('blob:') || url.startsWith('data:'));
+      if (!isLocalBlob && isOffline()) return reject(new Error('offline'));
       const a = sharedAudio || new Audio();
       a.muted = false;
       a.referrerPolicy = 'no-referrer';
@@ -166,7 +167,7 @@
       let settled = false;
       const timer = setTimeout(() => {
         if (!settled) { settled = true; try { a.pause(); } catch (e) {} reject(new Error('timeout')); }
-      }, 2800);
+      }, isLocalBlob ? 15000 : 2800);
 
       a.oncanplay = () => {
         clearTimeout(timer);
@@ -243,10 +244,24 @@
     });
   }
 
+  async function playWithOfflineNeural(text, slow, rateOverride, voiceId, token) {
+    const OT = typeof window !== 'undefined' ? window.OfflineDutchTTS : null;
+    if (!OT || token !== playToken) return false;
+    try {
+      const rate = rateOverride || prefs.rate || 1.0;
+      const wavUrl = await OT.synthesizeToUrl(text, { slow: !!slow, rate, voiceId });
+      if (!wavUrl || token !== playToken) return false;
+      return await playSingleUrl(wavUrl, 1.0, token);
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function speakDutch(rawText, opts = {}) {
     const slow = !!(opts === 1 || opts === true || (opts && opts.slow));
     const pitch = opts && opts.pitch ? opts.pitch : 1;
     const onDone = opts && (opts.onDone || opts.onEnd);
+    const forceOfflineNeural = !!(opts && opts.forceOfflineNeural);
     const text = cleanForDutchTTS(rawText);
     if (!text) return false;
 
@@ -255,14 +270,18 @@
     emitState(true, rawText, slow ? 'slow' : 'normal');
 
     refreshVoices();
-    const chosenVoice = prefs.engine !== 'cloud' ? nlVoices.find(v => v.name === prefs.engine) : null;
+    const isPiperPref = typeof prefs.engine === 'string' && prefs.engine.startsWith('piper:');
+    const preferredPiperId = forceOfflineNeural && opts.voiceId ? opts.voiceId : (isPiperPref ? prefs.engine.slice(6) : null);
+    const chosenVoice = (!isPiperPref && prefs.engine !== 'cloud') ? nlVoices.find(v => v.name === prefs.engine) : null;
 
     let success = false;
-    if (chosenVoice) {
+    if (forceOfflineNeural || isPiperPref) {
+      success = await playWithOfflineNeural(text, slow, opts && opts.rate, preferredPiperId, myToken);
+    } else if (chosenVoice) {
       success = await playWithVoice(text, chosenVoice, slow, pitch, myToken);
     }
 
-    if (!success && myToken === playToken && !isOffline()) {
+    if (!success && !forceOfflineNeural && myToken === playToken && !isOffline()) {
       const chunks = splitChunks(text);
       let allOk = true;
       for (const ch of chunks) {
@@ -273,8 +292,13 @@
       success = allOk;
     }
 
-    // Jika sedang offline atau cloud gagal dan ada suara nl-NL/nl-BE lokal di browser
-    if (!success && myToken === playToken && nlVoices.length > 0) {
+    // Jika sedang offline atau cloud gagal: utamakan suara Neural Belanda Offline (Piper)
+    if (!success && !isPiperPref && !forceOfflineNeural && myToken === playToken) {
+      success = await playWithOfflineNeural(text, slow, opts && opts.rate, null, myToken);
+    }
+
+    // Fallback terakhir: suara nl-NL / nl-BE lokal bawaan sistem
+    if (!success && !forceOfflineNeural && myToken === playToken && nlVoices.length > 0) {
       success = await playWithVoice(text, nlVoices[0], slow, pitch, myToken);
     }
 
@@ -314,10 +338,13 @@
       if (!w || w === '/') continue;
       if (onWordIndex) onWordIndex(i, w);
       refreshVoices();
-      const chosenVoice = prefs.engine !== 'cloud' ? nlVoices.find(v => v.name === prefs.engine) : null;
+      const isPiperPref = typeof prefs.engine === 'string' && prefs.engine.startsWith('piper:');
+      const chosenVoice = (!isPiperPref && prefs.engine !== 'cloud') ? nlVoices.find(v => v.name === prefs.engine) : null;
       let ok = false;
-      if (chosenVoice) ok = await playWithVoice(w, chosenVoice, true, 1, myToken);
+      if (isPiperPref) ok = await playWithOfflineNeural(w, true, 0.88, prefs.engine.slice(6), myToken);
+      else if (chosenVoice) ok = await playWithVoice(w, chosenVoice, true, 1, myToken);
       if (!ok && myToken === playToken && !isOffline()) ok = await playChunkCloud(w, true, 0.88, myToken);
+      if (!ok && !isPiperPref && myToken === playToken) ok = await playWithOfflineNeural(w, true, 0.88, null, myToken);
       if (!ok && myToken === playToken && nlVoices.length) await playWithVoice(w, nlVoices[0], true, 1, myToken);
       if (myToken !== playToken) break;
       await new Promise(r => setTimeout(r, 280));
@@ -341,9 +368,13 @@
       if (onLineIndex) onLineIndex(i, speaker);
 
       refreshVoices();
-      const chosenVoice = prefs.engine !== 'cloud' ? nlVoices.find(v => v.name === prefs.engine) : null;
+      const isPiperPref = typeof prefs.engine === 'string' && prefs.engine.startsWith('piper:');
+      const chosenVoice = (!isPiperPref && prefs.engine !== 'cloud') ? nlVoices.find(v => v.name === prefs.engine) : null;
       let ok = false;
-      if (chosenVoice) {
+      if (isPiperPref) {
+        const rate = speaker === 'A' ? Math.min(1.06, prefs.rate * 1.02) : Math.max(0.84, prefs.rate * 0.94);
+        ok = await playWithOfflineNeural(cleaned, false, rate, prefs.engine.slice(6), myToken);
+      } else if (chosenVoice) {
         // Jika ada ≥2 suara Belanda, bedakan suara A & B
         const altVoice = speaker === 'B' && nlVoices.length > 1 ? nlVoices.find(v => v !== chosenVoice) || chosenVoice : chosenVoice;
         ok = await playWithVoice(cleaned, altVoice, false, speaker === 'A' ? 1.08 : 0.92, myToken);
@@ -355,6 +386,10 @@
           const rate = speaker === 'A' ? Math.min(1.06, prefs.rate * 1.02) : Math.max(0.84, prefs.rate * 0.94);
           ok = await playChunkCloud(ch, false, rate, myToken);
         }
+      }
+      if (!ok && !isPiperPref && myToken === playToken) {
+        const rate = speaker === 'A' ? Math.min(1.06, prefs.rate * 1.02) : Math.max(0.84, prefs.rate * 0.94);
+        ok = await playWithOfflineNeural(cleaned, false, rate, null, myToken);
       }
       if (!ok && myToken === playToken && nlVoices.length) {
         await playWithVoice(cleaned, nlVoices[0], false, speaker === 'A' ? 1.1 : 0.9, myToken);

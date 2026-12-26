@@ -1,5 +1,6 @@
-const CACHE_NAME = 'taalhuis-nl-v13';
+const CACHE_NAME = 'taalhuis-nl-v14';
 const FONT_CACHE = 'taalhuis-fonts-v1';
+const TTS_CACHE = 'taalhuis-tts-v1';
 
 const CORE_ASSETS = [
   './',
@@ -9,6 +10,7 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './data.js',
+  './offline-tts.js',
   './pelafalan.js',
   './mascot.js',
   './belajar.js',
@@ -128,7 +130,7 @@ self.addEventListener('activate', e => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter(k => k !== CACHE_NAME && k !== FONT_CACHE)
+          .filter(k => k !== CACHE_NAME && k !== FONT_CACHE && k !== TTS_CACHE)
           .map(k => caches.delete(k))
       );
       await self.clients.claim();
@@ -196,6 +198,9 @@ self.addEventListener('fetch', e => {
           }
           return res;
         } catch (err) {
+          if (url.origin === 'https://fonts.googleapis.com') {
+            return new Response('', { status: 200, headers: { 'Content-Type': 'text/css; charset=utf-8' } });
+          }
           return new Response('', { status: 504, statusText: 'Offline' });
         }
       })()
