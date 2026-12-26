@@ -41,9 +41,21 @@
   let runtimeReadyPromise = null;
   let blobUrls = null;
   const sessionCache = new Map(); // voiceId -> Promise<{ session, config }>
+  const wavBufCache = new Map();  // key -> ArrayBuffer (LRU up to 120 items)
   const wavCache = new Map();     // key -> objectURL (LRU up to 120 items)
   let activeDownload = null;      // { voiceId, abortController }
   let synthQueue = Promise.resolve();
+  const OPTOUT_KEY = 'kb_offline_tts_optout';
+
+  function getOptOut() {
+    try { return localStorage.getItem(OPTOUT_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setOptOut(v) {
+    try {
+      if (v) localStorage.setItem(OPTOUT_KEY, '1');
+      else localStorage.removeItem(OPTOUT_KEY);
+    } catch (e) {}
+  }
 
   function supported() {
     return typeof caches !== 'undefined' && typeof WebAssembly !== 'undefined' && typeof BigInt64Array !== 'undefined';
@@ -188,6 +200,7 @@
       }
 
       setActiveVoicePref(voice.id);
+      setOptOut(false);
       if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
       }
@@ -209,12 +222,25 @@
   async function removeAllVoices() {
     if (!supported()) return;
     cancelDownload();
+    setOptOut(true);
     sessionCache.clear();
+    wavBufCache.clear();
     for (const u of wavCache.values()) {
       try { URL.revokeObjectURL(u); } catch (e) {}
     }
     wavCache.clear();
     await caches.delete(TTS_CACHE);
+  }
+
+  async function warmUp(voiceId) {
+    try {
+      const chosen = await pickBestInstalledVoice(voiceId);
+      if (!chosen) return false;
+      await getSession(chosen);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function injectCachedScript(blob) {
@@ -375,7 +401,7 @@
     return buf;
   }
 
-  function synthesizeToUrl(text, opts = {}) {
+  function synthesizeToBuffer(text, opts = {}) {
     const clean = String(text || '').trim();
     if (!clean) return Promise.resolve(null);
 
@@ -386,7 +412,7 @@
       const slow = !!opts.slow;
       const rate = Number(opts.rate || 1.0);
       const cacheKey = `${voiceId}|${slow ? 'S' : 'N'}|${rate.toFixed(2)}|${clean}`;
-      if (wavCache.has(cacheKey)) return wavCache.get(cacheKey);
+      if (wavBufCache.has(cacheKey)) return wavBufCache.get(cacheKey);
 
       const { session, config } = await getSession(voiceId);
       const phonemeIds = await phonemizeDutch(clean, config.espeak && config.espeak.voice);
@@ -415,16 +441,14 @@
       const out = await session.run(feeds);
       const audioData = out.output.data;
       const sampleRate = Number(config.audio?.sample_rate || 22050);
-      const wavBlob = new Blob([pcmToWavBuffer(audioData, 1, sampleRate)], { type: 'audio/wav' });
-      const url = URL.createObjectURL(wavBlob);
+      const wavBuf = pcmToWavBuffer(audioData, 1, sampleRate);
 
-      if (wavCache.size >= 120) {
-        const oldestKey = wavCache.keys().next().value;
-        try { URL.revokeObjectURL(wavCache.get(oldestKey)); } catch (e) {}
-        wavCache.delete(oldestKey);
+      if (wavBufCache.size >= 120) {
+        const oldestKey = wavBufCache.keys().next().value;
+        wavBufCache.delete(oldestKey);
       }
-      wavCache.set(cacheKey, url);
-      return url;
+      wavBufCache.set(cacheKey, wavBuf);
+      return wavBuf;
     };
 
     const next = synthQueue.then(run, run);
@@ -432,11 +456,34 @@
     return next;
   }
 
+  async function synthesizeToUrl(text, opts = {}) {
+    const clean = String(text || '').trim();
+    if (!clean) return null;
+    const voiceId = await pickBestInstalledVoice(opts.voiceId);
+    if (!voiceId) return null;
+    const slow = !!opts.slow;
+    const rate = Number(opts.rate || 1.0);
+    const cacheKey = `${voiceId}|${slow ? 'S' : 'N'}|${rate.toFixed(2)}|${clean}`;
+    if (wavCache.has(cacheKey)) return wavCache.get(cacheKey);
+    const wavBuf = await synthesizeToBuffer(clean, { ...opts, voiceId });
+    if (!wavBuf) return null;
+    const url = URL.createObjectURL(new Blob([wavBuf], { type: 'audio/wav' }));
+    if (wavCache.size >= 120) {
+      const oldestKey = wavCache.keys().next().value;
+      try { URL.revokeObjectURL(wavCache.get(oldestKey)); } catch (e) {}
+      wavCache.delete(oldestKey);
+    }
+    wavCache.set(cacheKey, url);
+    return url;
+  }
+
   window.OfflineDutchTTS = {
     VOICES,
     DEFAULT_VOICE,
     TTS_CACHE,
     supported,
+    getOptOut,
+    setOptOut,
     getVoicesList,
     getActiveVoicePref,
     setActiveVoicePref,
@@ -445,6 +492,8 @@
     downloadVoice,
     cancelDownload,
     removeAllVoices,
+    warmUp,
+    synthesizeToBuffer,
     synthesizeToUrl,
     isDownloading: () => !!activeDownload
   };

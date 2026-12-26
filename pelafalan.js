@@ -57,7 +57,25 @@
     sharedAudio.preload = 'auto';
   }
   let audioUnlocked = false;
+  let webAudioCtx = null;
+  let activeBufferSource = null;
+
+  function ensureWebAudioUnlocked() {
+    try {
+      const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!AC) return null;
+      if (!webAudioCtx) webAudioCtx = new AC();
+      if (webAudioCtx.state === 'suspended') {
+        webAudioCtx.resume().catch(() => {});
+      }
+      return webAudioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function unlockMobileAudio() {
+    ensureWebAudioUnlocked();
     if (audioUnlocked || !sharedAudio) return;
     audioUnlocked = true;
     try {
@@ -71,8 +89,8 @@
     }
   }
   if (typeof window !== 'undefined') {
-    window.addEventListener('pointerdown', unlockMobileAudio, { once: true, passive: true });
-    window.addEventListener('touchstart', unlockMobileAudio, { once: true, passive: true });
+    window.addEventListener('pointerdown', unlockMobileAudio, { passive: true });
+    window.addEventListener('touchstart', unlockMobileAudio, { passive: true });
   }
 
   let currentAudio = null;
@@ -138,6 +156,10 @@
 
   function stopAudio() {
     playToken++;
+    if (activeBufferSource) {
+      try { activeBufferSource.onended = null; activeBufferSource.stop(); } catch (e) {}
+      activeBufferSource = null;
+    }
     if (currentAudio) {
       try {
         currentAudio.oncanplay = null;
@@ -244,11 +266,41 @@
     });
   }
 
+  async function playWavBufferViaWebAudio(wavBuf, token) {
+    const ctx = ensureWebAudioUnlocked();
+    if (!ctx || !wavBuf || token !== playToken) return false;
+    try {
+      if (ctx.state === 'suspended') await ctx.resume();
+      const copy = wavBuf.slice(0);
+      const decoded = await ctx.decodeAudioData(copy);
+      if (token !== playToken) return false;
+      return await new Promise(resolve => {
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.connect(ctx.destination);
+        activeBufferSource = src;
+        src.onended = () => {
+          if (activeBufferSource === src) activeBufferSource = null;
+          resolve(true);
+        };
+        src.start(0);
+      });
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function playWithOfflineNeural(text, slow, rateOverride, voiceId, token) {
     const OT = typeof window !== 'undefined' ? window.OfflineDutchTTS : null;
     if (!OT || token !== playToken) return false;
     try {
       const rate = rateOverride || prefs.rate || 1.0;
+      if (OT.synthesizeToBuffer) {
+        const wavBuf = await OT.synthesizeToBuffer(text, { slow: !!slow, rate, voiceId });
+        if (!wavBuf || token !== playToken) return false;
+        const playedWebAudio = await playWavBufferViaWebAudio(wavBuf, token);
+        if (playedWebAudio || token !== playToken) return playedWebAudio;
+      }
       const wavUrl = await OT.synthesizeToUrl(text, { slow: !!slow, rate, voiceId });
       if (!wavUrl || token !== playToken) return false;
       return await playSingleUrl(wavUrl, 1.0, token);
@@ -258,6 +310,7 @@
   }
 
   async function speakDutch(rawText, opts = {}) {
+    ensureWebAudioUnlocked();
     const slow = !!(opts === 1 || opts === true || (opts && opts.slow));
     const pitch = opts && opts.pitch ? opts.pitch : 1;
     const onDone = opts && (opts.onDone || opts.onEnd);

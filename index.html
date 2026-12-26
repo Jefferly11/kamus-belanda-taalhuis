@@ -1786,6 +1786,16 @@ main {
   height: 100%; width: 0%; background: var(--teal);
   transition: width .2s ease;
 }
+
+/* Home Offline Status Card */
+.home-off-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.home-off-info { flex: 1 1 200px; }
+.home-off-title { font-family: var(--hd); font-size: 0.98rem; font-weight: 800; color: var(--ink); display: block; }
+.home-off-sub { font-size: 0.82rem; color: var(--ink-2); line-height: 1.4; display: block; margin-top: 2px; }
+.home-off-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.home-off-actions .btn { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -1864,6 +1874,20 @@ main {
             <button type="button" class="btn sm ghost" id="homeWodSlow">Pelan</button>
             <button type="button" class="btn sm ghost" id="homeWodOpen">Buka di Kamus</button>
           </div>
+        </div>
+
+        <div class="bb-card" id="homeOfflineCard">
+          <div class="home-off-card">
+            <div class="home-off-info">
+              <b class="home-off-title" id="homeOffTitle">Mode Offline (Kamus &amp; Suara NL)</b>
+              <span class="home-off-sub" id="homeOffSub">Memeriksa kesiapan kamus dan suara pelafalan offline...</span>
+            </div>
+            <div class="home-off-actions">
+              <button type="button" class="btn sm pri" id="homeOffBtn" hidden>Aktifkan Suara Offline</button>
+              <button type="button" class="btn sm ghost" id="homeOffManageBtn">Atur</button>
+            </div>
+          </div>
+          <div class="dl-bar" id="homeOffBar" hidden><div class="dl-fill" id="homeOffFill"></div></div>
         </div>
 
         <div class="bb-grid2">
@@ -2198,6 +2222,99 @@ main {
   /* Modal Pengaturan Suara */
   const OT = window.OfflineDutchTTS;
   let installedOfflineVoices = [];
+  let offlineTtsProgress = null; // { pct, loadedMB, totalMB, stage } | null
+
+  function renderHomeOfflineCard() {
+    const titleEl = $('#homeOffTitle');
+    const subEl = $('#homeOffSub');
+    const actBtn = $('#homeOffBtn');
+    const bar = $('#homeOffBar');
+    const fill = $('#homeOffFill');
+    if (!titleEl || !subEl || !actBtn) return;
+
+    const appReady = typeof offlineState !== 'undefined' && offlineState.ready;
+    const hasNeural = installedOfflineVoices.length > 0;
+    const online = navigator.onLine !== false;
+
+    if (offlineTtsProgress) {
+      titleEl.textContent = `Menyiapkan Suara Belanda Offline (${offlineTtsProgress.pct}%)`;
+      subEl.textContent = `${offlineTtsProgress.stage} (${offlineTtsProgress.loadedMB} / ${offlineTtsProgress.totalMB} MB). Setelah selesai, kamus dan pelafalan tetap jalan tanpa kuota.`;
+      actBtn.hidden = true;
+      bar.hidden = false;
+      fill.style.width = `${offlineTtsProgress.pct}%`;
+      return;
+    }
+
+    bar.hidden = true;
+    if (hasNeural && appReady) {
+      const names = installedOfflineVoices.map(id => (OT && OT.VOICES[id] ? OT.VOICES[id].label.split(' ')[0] : id)).join(', ');
+      titleEl.textContent = 'Siap 100% Offline Tanpa Kuota';
+      subEl.textContent = `15.857 kata, pelajaran, ujian, dan suara Belanda (${names}) sudah tersimpan di perangkat.`;
+      actBtn.hidden = true;
+    } else if (hasNeural) {
+      titleEl.textContent = 'Suara Belanda Offline Aktif';
+      subEl.textContent = 'Suara pelafalan sudah tersimpan. Menunggu penyimpanan berkas kamus selesai.';
+      actBtn.hidden = true;
+    } else if (!online) {
+      titleEl.textContent = 'Mode Offline: Kamus Aktif, Suara Belum Terunduh';
+      subEl.textContent = 'Kamus, belajar, kartu, dan ujian tetap bisa dipakai. Sambungkan internet sebentar nanti agar suara Belanda otomatis tersimpan.';
+      actBtn.hidden = true;
+    } else {
+      titleEl.textContent = 'Mode Offline (Kamus & Suara NL)';
+      subEl.textContent = 'Kamus sudah siap offline. Unduh suara Belanda (~29 MB) sekali agar pelafalan juga bersuara tanpa kuota.';
+      actBtn.hidden = false;
+      actBtn.textContent = 'Unduh Suara Offline';
+    }
+  }
+
+  async function startVoicePackDownload(voiceId, silent) {
+    if (!OT || OT.isDownloading()) return;
+    const chosenId = voiceId || ($('#offlineTtsPack')?.value) || OT.DEFAULT_VOICE;
+    const stat = $('#offlineTtsStat');
+    const desc = $('#offlineTtsDesc');
+    const bar = $('#offlineTtsBar');
+    const fill = $('#offlineTtsFill');
+    const dlBtn = $('#offlineTtsDlBtn');
+    const testBtn = $('#offlineTtsTestBtn');
+    const delBtn = $('#offlineTtsDelBtn');
+
+    offlineTtsProgress = { pct: 2, loadedMB: '0.0', totalMB: String(OT.VOICES[chosenId]?.sizeMB || 29), stage: 'Menyiapkan unduhan suara Belanda' };
+    if (bar && fill && stat && desc && dlBtn) {
+      bar.hidden = false;
+      fill.style.width = '2%';
+      stat.textContent = 'Mengunduh 0%';
+      desc.textContent = 'Menyiapkan unduhan paket suara Belanda offline...';
+      dlBtn.textContent = 'Batalkan Unduhan';
+      dlBtn.disabled = false;
+      if (testBtn) testBtn.hidden = true;
+      if (delBtn) delBtn.hidden = true;
+    }
+    renderHomeOfflineCard();
+
+    try {
+      await OT.downloadVoice(chosenId, p => {
+        offlineTtsProgress = p;
+        if (fill) fill.style.width = `${p.pct}%`;
+        if (stat) stat.textContent = `Mengunduh ${p.pct}%`;
+        if (desc) desc.textContent = `${p.stage} (${p.loadedMB} / ${p.totalMB} MB)...`;
+        renderHomeOfflineCard();
+      });
+      offlineTtsProgress = null;
+      OT.warmUp(chosenId).catch(() => {});
+      if (!silent) {
+        toast('Suara pelafalan Belanda offline berhasil disimpan! Sekarang kamus dan audio tetap jalan tanpa kuota.');
+      }
+    } catch (err) {
+      offlineTtsProgress = null;
+      if (!silent) {
+        toast(err && err.message ? err.message : 'Gagal mengunduh suara offline.');
+      }
+    } finally {
+      offlineTtsProgress = null;
+      await refreshOfflineTtsUI();
+    }
+  }
+
   async function refreshOfflineTtsUI() {
     const stat = $('#offlineTtsStat');
     const desc = $('#offlineTtsDesc');
@@ -2212,6 +2329,7 @@ main {
       stat.textContent = 'Tidak didukung';
       desc.textContent = 'Browser ini belum mendukung WebAssembly / Cache Storage untuk suara offline.';
       dlBtn.hidden = true;
+      renderHomeOfflineCard();
       return;
     }
 
@@ -2221,7 +2339,10 @@ main {
       packSel.value = installedOfflineVoices.includes(activePref) ? activePref : (packSel.value || OT.DEFAULT_VOICE);
     }
 
-    if (OT.isDownloading()) return;
+    if (OT.isDownloading()) {
+      renderHomeOfflineCard();
+      return;
+    }
     bar.hidden = true;
 
     const selectedPack = packSel ? packSel.value : OT.DEFAULT_VOICE;
@@ -2230,7 +2351,6 @@ main {
       const names = installedOfflineVoices.map(id => (OT.VOICES[id] ? OT.VOICES[id].label.split(' ')[0] : id)).join(', ');
       stat.textContent = `Siap Offline (${names})`;
       desc.textContent = 'Suara pelafalan Belanda neural sudah tersimpan di perangkat. Semua kata, dialog, dan ujian menyimak tetap bersuara meski tanpa kuota.';
-      dlBtn.disabled = false;
       dlBtn.textContent = isSelectedInstalled ? 'Paket Ini Sudah Tersimpan' : 'Unduh Paket Pilihan Ini';
       dlBtn.disabled = isSelectedInstalled;
       testBtn.hidden = false;
@@ -2245,6 +2365,7 @@ main {
     }
     populateVoiceSelectOnly();
     renderOfflineUI();
+    renderHomeOfflineCard();
   }
 
   function populateVoiceSelectOnly() {
@@ -2280,6 +2401,9 @@ main {
   }
   populateVoiceModal();
 
+  $('#homeOffBtn')?.addEventListener('click', () => startVoicePackDownload(OT?.DEFAULT_VOICE, false));
+  $('#homeOffManageBtn')?.addEventListener('click', () => { populateVoiceModal(); $('#vModal').hidden = false; });
+
   $('#offlineTtsPack')?.addEventListener('change', () => {
     if (OT && installedOfflineVoices.includes($('#offlineTtsPack').value)) {
       OT.setActiveVoicePref($('#offlineTtsPack').value);
@@ -2292,36 +2416,7 @@ main {
       OT.cancelDownload();
       return;
     }
-    const voiceId = $('#offlineTtsPack')?.value || OT.DEFAULT_VOICE;
-    const stat = $('#offlineTtsStat');
-    const desc = $('#offlineTtsDesc');
-    const bar = $('#offlineTtsBar');
-    const fill = $('#offlineTtsFill');
-    const dlBtn = $('#offlineTtsDlBtn');
-    const testBtn = $('#offlineTtsTestBtn');
-    const delBtn = $('#offlineTtsDelBtn');
-
-    bar.hidden = false;
-    fill.style.width = '2%';
-    stat.textContent = 'Mengunduh 0%';
-    desc.textContent = 'Menyiapkan unduhan paket suara Belanda offline...';
-    dlBtn.textContent = 'Batalkan Unduhan';
-    dlBtn.disabled = false;
-    testBtn.hidden = true;
-    delBtn.hidden = true;
-
-    try {
-      await OT.downloadVoice(voiceId, p => {
-        fill.style.width = `${p.pct}%`;
-        stat.textContent = `Mengunduh ${p.pct}%`;
-        desc.textContent = `${p.stage} (${p.loadedMB} / ${p.totalMB} MB)...`;
-      });
-      toast('Suara pelafalan Belanda offline berhasil disimpan! Sekarang tetap bersuara walau tanpa kuota.');
-    } catch (err) {
-      toast(err && err.message ? err.message : 'Gagal mengunduh suara offline.');
-    } finally {
-      await refreshOfflineTtsUI();
-    }
+    await startVoicePackDownload($('#offlineTtsPack')?.value || OT.DEFAULT_VOICE, false);
   });
   $('#offlineTtsTestBtn')?.addEventListener('click', async () => {
     const voiceId = $('#offlineTtsPack')?.value;
@@ -3062,7 +3157,7 @@ main {
     W, CATS, speak, listen,
     stopListen: () => { if (listening) stopListen(); },
     grade, norm, esc, toast, store,
-    canSpeak: () => !!(dict || SR),
+    canSpeak: () => navigator.onLine !== false && !!(dict || SR),
     show: v => show(v)
   };
 
@@ -3147,6 +3242,7 @@ main {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       iosHint.hidden = !(isIOS && !isStandalone);
     }
+    renderHomeOfflineCard();
   }
 
   function requestOfflineStatus(ensure) {
@@ -3255,6 +3351,20 @@ main {
         });
         requestOfflineStatus(false);
       }).catch(() => {});
+
+      // Otomatis siapkan suara pelafalan Belanda offline di latar belakang (kecuali mode hemat data atau user menghapus manual)
+      setTimeout(async () => {
+        if (!OT || !OT.supported()) return;
+        const installed = await OT.getInstalledVoices().catch(() => []);
+        if (installed.length > 0) {
+          OT.warmUp(installed[0]).catch(() => {});
+          return;
+        }
+        const saveData = !!(navigator.connection && navigator.connection.saveData);
+        if (navigator.onLine !== false && !saveData && !OT.getOptOut() && !OT.isDownloading()) {
+          startVoicePackDownload(OT.DEFAULT_VOICE, true);
+        }
+      }, 1500);
     });
   }
   renderOfflineUI();
